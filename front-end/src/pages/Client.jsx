@@ -1,10 +1,11 @@
-import CitySelector from "../components/CitySelector";
+import RoomFilter from "../components/RoomFilter"
+import Header from "../components/Header"
 
-export default function City (){
+export default function Client (){
     return (
         <>
         <Header/>
-        <City/>
+        <RoomFilter/>
         </>
         
     )

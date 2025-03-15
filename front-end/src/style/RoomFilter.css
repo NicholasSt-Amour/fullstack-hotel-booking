@@ -1,0 +1,121 @@
+/* General container for the filter form */
+.filter-form {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Title of the filter section */
+.filter-form h2 {
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  color: #333;
+}
+
+/* Grid layout for the form controls */
+.filter-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Style for each label */
+.filter-form label {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Style for input fields */
+.filter-form input,
+.filter-form select {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+/* Focus effect on input fields */
+.filter-form input:focus,
+.filter-form select:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
+/* Style for date picker */
+.filter-form input[type="date"] {
+  cursor: pointer;
+}
+
+/* Button styling */
+.filter-form .filter-button {
+  display: inline-block;
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1.2rem;
+  color: #fff;
+  background-color: #007bff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.filter-form .filter-button:hover {
+  background-color: #0056b3;
+}
+
+/* Responsive styling for mobile */
+@media (max-width: 768px) {
+  .filter-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-form .filter-button {
+    width: 100%;
+  }
+}
+
+/* Styling for the issues/damages section */
+.filter-form fieldset {
+  border: 1px solid #ccc;
+  padding: 1rem;
+  border-radius: 5px;
+  margin-top: 1.5rem;
+  background-color: #f8f9fa;
+}
+
+.filter-form legend {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #333;
+  padding: 0 0.5rem;
+}
+
+/* Style for the checkboxes (Issues/Damages) */
+.filter-form .checkbox-group {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.filter-form .checkbox-group label {
+  font-size: 1rem;
+  font-weight: normal;
+  color: #333;
+}
+
+/* Style for the checkbox inputs */
+.filter-form input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  margin-right: 0.5rem;
+  accent-color: #007bff;
+}

@@ -1,14 +1,14 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
-import City from './pages/city';
+import Client from './pages/Client';
 
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/city" element={<City />} />
+        <Route path="/client" element={<Client />} />
       </Routes>
     </Router>
   );
