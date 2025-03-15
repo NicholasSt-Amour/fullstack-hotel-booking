@@ -9,6 +9,8 @@ app.listen(8080, ()=>{
 console.log(app)
 */
 
+require('dotenv').config();
+const schema = process.env.DB_NAME
 const express = require('express');
 const cors = require('cors');
 const { Client } = require('pg');
@@ -18,11 +20,11 @@ app.use(cors());
 app.use(express.json()); // Enables JSON body parsing
 
 const client = new Client({
-    host: 'localhost',
-    user: 'postgres',
-    port: 5432,
-    password: 'CSI2532',
-    database: 'postgres'
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    port: process.env.DB_PORT,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_DATABASE
 });
 
 // Connect to PostgreSQL and start the server
@@ -43,8 +45,8 @@ app.get('/', async (req, res) => {
 });
 
 app.get('/hotels', async (req, res) => {
-    try {
-        const result = await client.query('SELECT * FROM "Projet"."hotel";');
+    try {        
+        const result = await client.query(`SELECT * FROM "${schema}"."hotel";`);
         res.json(result.rows);
     } catch (err) {
         console.error("Database query error:", err);
@@ -54,7 +56,7 @@ app.get('/hotels', async (req, res) => {
 
 app.get('/rooms', async (req, res) => {
     try {
-        const result = await client.query('SELECT * FROM "Projet"."chambre_hotel";');
+        const result = await client.query(`SELECT * FROM "${schema}"."chambre_hotel";`);
         res.json(result.rows);
     } catch (err) {
         console.error("Database query error:", err);
@@ -64,7 +66,7 @@ app.get('/rooms', async (req, res) => {
 
 app.get('/ottawa/cheap', async (req, res) => {
     try {
-        const result = await client.query(`SELECT C.prix, C.type_vue, C.capacite, H.adresse FROM "Projet".Chambre_Hotel AS C NATURAL JOIN "Projet".Hotel AS H WHERE C.prix < 200 and H.nom LIKE '%Ottawa%';`);
+        const result = await client.query(`SELECT C.prix, C.type_vue, C.capacite, H.adresse FROM "${schema}".Chambre_Hotel AS C NATURAL JOIN "Projet".Hotel AS H WHERE C.prix < 200 and H.nom LIKE '%Ottawa%';`);
         res.json(result.rows);
     } catch (err) {
         console.error("Database querry error:", err);
