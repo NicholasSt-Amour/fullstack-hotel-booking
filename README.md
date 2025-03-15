@@ -3,6 +3,7 @@
 # start front-end :
 naviguer vers le projet client:
 - npm install
+- npm install react-router-dom
 - npm start
 
 Go to http://localhost:3000

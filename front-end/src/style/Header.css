@@ -1,0 +1,55 @@
+/* General Reset */
+html, body {
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f9f9f9;  /* Lighter background color */
+    color: #333;  /* Darker text color for better readability */
+  }
+  
+  /* Header Styling */
+  header {
+    background: linear-gradient(to right, #ff6a00, #ff3a00);  /* Gradient from orange to red */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    height: 70px;  /* Slightly increased height for better spacing */
+    padding: 0 20px;  /* Add horizontal padding to create space */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);  /* Soft shadow for depth */
+  }
+  
+  /* Logo Image Styling */
+  header > img {
+    height: 45px;  /* Slightly smaller to maintain proportion */
+    margin-right: 15px;  /* Increased margin to give more space between logo and title */
+  }
+  
+  /* Title Styling */
+  header > h1 {
+    font-size: 1.8rem;  /* Larger font size for better visibility */
+    font-weight: bold;  /* Make the title bold */
+    letter-spacing: 1px;  /* Slight letter spacing for a modern touch */
+    text-transform: uppercase;  /* Make the title uppercase for consistency */
+  }
+  
+  /* Mobile Responsiveness */
+  @media (max-width: 768px) {
+    header {
+      height: 60px;  /* Decrease height for smaller screens */
+      padding: 0 10px;  /* Reduce padding on smaller screens */
+    }
+  
+    header > img {
+      height: 35px;  /* Smaller logo size on mobile */
+      margin-right: 10px;  /* Less space between logo and title */
+    }
+  
+    header > h1 {
+      font-size: 1.5rem;  /* Smaller font size on mobile */
+    }
+  }
+  
