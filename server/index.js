@@ -76,6 +76,7 @@ app.get('/ottawa/cheap', async (req, res) => {
 
 app.listen(8080, () => {
     console.log("App running on port 8080");
+    console.log('Visit http://localhost:8080/');
 });
 
 console.log(app)
