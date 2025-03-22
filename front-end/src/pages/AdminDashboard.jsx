@@ -2,20 +2,72 @@ import React, { useState } from 'react';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
+  // State for the "Convert reservation to rental" form
   const [reservationId, setReservationId] = useState('');
-  const [clientName, setClientName] = useState('');
-  const [roomNumber, setRoomNumber] = useState('');
-  const [checkInDate, setCheckInDate] = useState('');
-  const [checkOutDate, setCheckOutDate] = useState('');
+  const [clientID1, setClientID1] = useState('');
+  const [employeeId1, setEmployeeId1] = useState('');
+  const [roomNumber1, setRoomNumber1] = useState('');
+  const [checkInDate1, setCheckInDate1] = useState('');
+  const [checkOutDate1, setCheckOutDate1] = useState('');
+  const [paymentStatus1, setPaymentStatus1] = useState('');
+  const [amount1, setAmount1] = useState('');
+  const [paymentMethod1, setPaymentMethod1] = useState('');
 
-  const handleConvertToRental = () => {
-   
-    alert('Reservation converted to rental.');
-  };
+  // State for the "Client rental without reservation" form
+  const [clientID2, setClientID2] = useState('');
+  const [employeeId2, setEmployeeId2] = useState('');
+  const [roomNumber2, setRoomNumber2] = useState('');
+  const [checkInDate2, setCheckInDate2] = useState('');
+  const [checkOutDate2, setCheckOutDate2] = useState('');
+  const [paymentStatus2, setPaymentStatus2] = useState('');
+  const [amount2, setAmount2] = useState('');
+  const [paymentMethod2, setPaymentMethod2] = useState('');
 
-  const handleWalkInRental = () => {
-  
-    alert('Walk-in client has rented a room.');
+  // Handle form submissions
+  const handleSubmit = async (e, formType) => {
+    e.preventDefault();
+
+    let formData;
+
+    if (formType === 'reservation') {
+      formData = {
+        reservationId,
+        checkInDate: checkInDate1,
+        checkOutDate: checkOutDate1,
+        amount: amount1,
+        paymentMethod: paymentMethod1,
+        paymentStatus: paymentStatus1,
+        clientID: clientID1,
+        roomNumber: roomNumber1,
+        employeeId: employeeId1,
+      };
+    } else {
+      formData = {
+        checkInDate: checkInDate2,
+        checkOutDate: checkOutDate2,
+        amount: amount2,
+        paymentMethod: paymentMethod2,
+        paymentStatus: paymentStatus2,
+        clientID: clientID2,
+        roomNumber: roomNumber2,
+        employeeId: employeeId2,
+      };
+    }
+
+    try {
+      const response = await fetch('http://localhost:8080/reservations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+      console.log('Success:', data);
+    } catch (error) {
+      console.error('Error:', error);
+    }
   };
 
   return (
@@ -24,7 +76,80 @@ const AdminDashboard = () => {
 
       <div className="form-section">
         <h2>Convert reservation to rental</h2>
-        <form>
+        <form onSubmit={(e) => handleSubmit(e, 'reservation')}>
+          {/* Form fields for Convert reservation to rental */}
+          <label>
+            Check-in Date:
+            <input
+              type="date"
+              value={checkInDate1}
+              onChange={(e) => setCheckInDate1(e.target.value)}
+            />
+          </label>
+          <label>
+            Check-out Date:
+            <input
+              type="date"
+              value={checkOutDate1}
+              onChange={(e) => setCheckOutDate1(e.target.value)}
+            />
+          </label>
+          <label>
+            Total Amount:
+            <input
+              type="number"
+              value={amount1}
+              onChange={(e) => setAmount1(e.target.value)}
+            />
+          </label>
+          <label>
+            Payment Method:
+            <select
+              value={paymentMethod1}
+              onChange={(e) => setPaymentMethod1(e.target.value)}
+            >
+              <option value="">Select Payment Method</option>
+              <option value="Carte de crédit">Carte de crédit</option>
+              <option value="Espèces">Espèces</option>
+              <option value="Virement bancaire">Virement bancaire</option>
+            </select>
+          </label>
+          <label>
+            Payment Status:
+            <select
+              value={paymentStatus1}
+              onChange={(e) => setPaymentStatus1(e.target.value)}
+            >
+              <option value="">Select Payment Status</option>
+              <option value="Payé">Payé</option>
+              <option value="En attente">En attente</option>
+              <option value="Annulé">Annulé</option>
+            </select>
+          </label>
+          <label>
+            Client ID:
+            <input
+              type="text"
+              value={clientID1}
+              onChange={(e) => setClientID1(e.target.value)}
+            />
+          </label>
+          <label>
+            Room Number:
+            <input
+              type="text"
+              value={roomNumber1}
+              onChange={(e) => setRoomNumber1(e.target.value)}
+            />
+          </label>
+          <label>
+            Employee ID:
+            <input
+              type="text"
+              value={employeeId1}
+              onChange={(e) => setEmployeeId1(e.target.value)}
+            />
+          </label>
           <label>
             Reservation ID:
             <input
@@ -33,87 +158,85 @@ const AdminDashboard = () => {
               onChange={(e) => setReservationId(e.target.value)}
             />
           </label>
-
-          <label>
-            Client Name:
-            <input
-              type="text"
-              value={clientName}
-              onChange={(e) => setClientName(e.target.value)}
-            />
-          </label>
-
-          <label>
-            Room Number:
-            <input
-              type="text"
-              value={roomNumber}
-              onChange={(e) => setRoomNumber(e.target.value)}
-            />
-          </label>
-
-          <label>
-            Check-in Date:
-            <input
-              type="date"
-              value={checkInDate}
-              onChange={(e) => setCheckInDate(e.target.value)}
-            />
-          </label>
-
-          <label>
-            Check-out Date:
-            <input
-              type="date"
-              value={checkOutDate}
-              onChange={(e) => setCheckOutDate(e.target.value)}
-            />
-          </label>
-
-          <button type="button" onClick={handleConvertToRental}>
-            Convert to Rental
-          </button>
+          <button type="submit">Convert to Rental</button>
         </form>
 
         <h2>Client rental without reservation</h2>
-        <form>
-          <label>
-            Client Name:
-            <input
-              type="text"
-              value={clientName}
-              onChange={(e) => setClientName(e.target.value)}
-            />
-          </label>
-
-          <label>
-            Room Number:
-            <input
-              type="text"
-              value={roomNumber}
-              onChange={(e) => setRoomNumber(e.target.value)}
-            />
-          </label>
+        <form onSubmit={(e) => handleSubmit(e, 'noReservation')}>
+          {/* Form fields for Client rental without reservation */}
           <label>
             Check-in Date:
             <input
               type="date"
-              value={checkInDate}
-              onChange={(e) => setCheckInDate(e.target.value)}
+              value={checkInDate2}
+              onChange={(e) => setCheckInDate2(e.target.value)}
             />
           </label>
-
           <label>
             Check-out Date:
             <input
               type="date"
-              value={checkOutDate}
-              onChange={(e) => setCheckOutDate(e.target.value)}
+              value={checkOutDate2}
+              onChange={(e) => setCheckOutDate2(e.target.value)}
             />
           </label>
-          <button type="button" onClick={handleWalkInRental}>
-            Register Rental
-          </button>
+          <label>
+            Total Amount:
+            <input
+              type="number"
+              value={amount2}
+              onChange={(e) => setAmount2(e.target.value)}
+            />
+          </label>
+          <label>
+            Payment Method:
+            <select
+              value={paymentMethod2}
+              onChange={(e) => setPaymentMethod2(e.target.value)}
+            >
+              <option value="">Select Payment Method</option>
+              <option value="Carte de crédit">Carte de crédit</option>
+              <option value="Espèces">Espèces</option>
+              <option value="Virement bancaire">Virement bancaire</option>
+            </select>
+          </label>
+          <label>
+            Payment Status:
+            <select
+              value={paymentStatus2}
+              onChange={(e) => setPaymentStatus2(e.target.value)}
+            >
+              <option value="">Select Payment Status</option>
+              <option value="Payé">Payé</option>
+              <option value="En attente">En attente</option>
+              <option value="Annulé">Annulé</option>
+            </select>
+          </label>
+          <label>
+            Client ID:
+            <input
+              type="text"
+              value={clientID2}
+              onChange={(e) => setClientID2(e.target.value)}
+            />
+          </label>
+          <label>
+            Room Number:
+            <input
+              type="text"
+              value={roomNumber2}
+              onChange={(e) => setRoomNumber2(e.target.value)}
+            />
+          </label>
+          <label>
+            Employee ID:
+            <input
+              type="text"
+              value={employeeId2}
+              onChange={(e) => setEmployeeId2(e.target.value)}
+            />
+          </label>
+          <button type="submit">Register Rental</button>
         </form>
       </div>
     </div>

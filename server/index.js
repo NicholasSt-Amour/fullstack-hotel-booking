@@ -96,7 +96,40 @@ app.get('/problemes/:id', async (req, res) => {
         res.status(500).send("Error fetching rooms");
     }
 });
+// reservation to location
+app.post('/reservations', async (req, res) => {
+    const { checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID, reservationId } = req.body;
 
+   
+    const query = reservationId
+        ? `
+        INSERT INTO "${schema}".location (
+            date_debut, date_fin, montant_total, 
+            methode_paiement, status_payement, client_id, reservation_id
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;`
+        : `
+        INSERT INTO "${schema}".location (
+            date_debut, date_fin, montant_total, 
+            methode_paiement, status_payement, client_id
+        )
+        VALUES ($1, $2, $3, $4, $5, $6) RETURNING *;`;
+
+    const values = reservationId
+        ? [checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID, reservationId]
+        : [checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID];
+
+    try {
+        const result = await client.query(query, values);
+        res.json(result.rows[0]); 
+    } catch (err) {
+        console.error('Error inserting data:', err);
+        res.status(500).send('Error inserting reservation');
+    }
+});
+
+
+  
 // Filtered rooms with specific parameters
 /*
 app.post('/rooms', async (req, res) => {

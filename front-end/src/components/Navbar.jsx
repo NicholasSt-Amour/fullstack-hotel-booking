@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 
 
 const Navbar = () => {
-  const [menu, setMenu] = useState("shop");
+  const [menu, setMenu] = useState("HomePage");
   const menuRef = useRef();
 
   const dropdown_toggle = (e) => {
