@@ -57,7 +57,7 @@ const RoomFilter = () => {
 
   // Apply filters function to trigger the update
   const applyFilters = async () => {
-    const response = await fetch("http://localhost:8080/hotels", {
+    const response = await fetch("http://localhost:8080/rooms", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

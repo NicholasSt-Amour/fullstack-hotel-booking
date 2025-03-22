@@ -1,0 +1,70 @@
+/* General container for the filter form */
+.RoomListing {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Title of the filter section */
+  .RoomListing h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    color: #333;
+  }
+  
+  /* Grid layout for the form controls */
+  .RoomListing .RoomListing-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    justify-content: center; /* Centers content */
+    align-items: stretch; /* Makes cards same height */
+  }
+  
+  /* Style for each label */
+  .RoomListing label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  
+  /* Button styling */
+  .RoomListing .RoomListing-button {
+    display: inline-block;
+    width: 100%;
+    padding: 0.8rem;
+    font-size: 1.2rem;
+    color: #fff;
+    background-color: #007bff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .RoomListing .RoomListing:hover {
+    background-color: #0056b3;
+  }
+  
+  /* Responsive styling for mobile */
+  @media (max-width: 768px) {
+    .RoomListing .RoomListing-grid {
+      grid-template-columns: 1fr;
+    }
+  
+    .RoomListing .RoomListing-button {
+      width: 100%;
+    }
+  }
+  
+  .filter-form legend {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    padding: 0 0.5rem;
+  }

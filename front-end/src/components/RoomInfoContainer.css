@@ -1,0 +1,16 @@
+.room-container {
+    display: flex;
+    align-items: flex-start; /* Aligne en haut */
+    gap: 40px; /* Espace entre les deux sections */
+  }
+  
+  .RoomListing-grid {
+    flex: 1; /* Prend la moitié de l'espace */
+  }
+  
+  .problemes-container {
+    flex: 1; /* Prend l'autre moitié de l'espace */
+    max-width: 400px; /* Évite que la section soit trop large */
+    border-radius: 10px;
+  }
+  

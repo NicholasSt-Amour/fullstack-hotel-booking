@@ -56,7 +56,7 @@ app.get('/hotels', async (req, res) => {
 
 app.get('/rooms', async (req, res) => {
     try {
-        const result = await client.query(`SELECT * FROM "${schema}"."chambre_hotel";`);
+        const result = await client.query(`SELECT * FROM "${schema}"."chambre_hotel" NATURAL JOIN "${schema}"."hotel";`);
         res.json(result.rows);
     } catch (err) {
         console.error("Database query error:", err);
@@ -64,17 +64,41 @@ app.get('/rooms', async (req, res) => {
     }
 });
 
-app.get('/ottawa/cheap', async (req, res) => {
+app.get('/rooms/:id', async (req, res) => {
     try {
-        const result = await client.query(`SELECT C.prix, C.type_vue, C.capacite, H.adresse FROM "${schema}".Chambre_Hotel AS C NATURAL JOIN "Projet".Hotel AS H WHERE C.prix < 200 and H.nom LIKE '%Ottawa%';`);
+        const chambre_id = parseInt(req.params.id, 10)
+        const result = await client.query(
+            `SELECT C.chambre_id, C.prix, C.type_vue, C.capacite, 
+                C.extensible, C.superficie, 
+                H.nom, H.adresse, H.telephone, H.courriel, 
+                H.ville
+            From "${schema}".chambre_hotel C
+            NATURAL JOIN "${schema}".hotel H
+            WHERE C.chambre_id = ${chambre_id};`);
         res.json(result.rows);
     } catch (err) {
-        console.error("Database querry error:", err);
-        res.status(500).send("Error fetching rooms in Ottawa that cost less than 200$")
+        console.error("Database query error:", err);
+        res.status(500).send("Error fetching rooms");
     }
-})
+});
+
+app.get('/problemes/:id', async (req, res) => {
+    try {
+        const chambre_id = parseInt(req.params.id, 10)
+        const result = await client.query(
+            `SELECT  P.nom as probleme, P.description
+            From "${schema}".a A
+            NATURAL JOIN "${schema}".probleme P
+            WHERE A.chambre_id = ${chambre_id};`);
+        res.json(result.rows);
+    } catch (err) {
+        console.error("Database query error:", err);
+        res.status(500).send("Error fetching rooms");
+    }
+});
 
 // Filtered rooms with specific parameters
+/*
 app.post('/rooms', async (req, res) => {
     const filters = req.body;
 
@@ -139,7 +163,7 @@ app.post('/rooms', async (req, res) => {
         res.status(500).send("Error fetching filtered rooms");
     }
 });
-
+*/
 app.listen(8080, () => {
     console.log("App running on port 8080");
     console.log('Visit http://localhost:8080/');

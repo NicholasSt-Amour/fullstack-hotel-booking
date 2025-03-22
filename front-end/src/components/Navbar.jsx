@@ -25,8 +25,7 @@ const Navbar = () => {
       <img onClick={dropdown_toggle} className='nav-dropdown' src={nav_dropdown} alt="" />
       <ul ref={menuRef} className="nav-menu">
         <li onClick={() => { setMenu("HomePage") }}><Link to='/HomePage'>Home</Link>{menu === "HomePage" ? <hr /> : null}</li>
-        <li onClick={() => { setMenu("PaymentPage") }}><Link to='/PaymentPage'>Payment Page</Link>{menu === "PaymentPage" ? <hr /> : null}</li>
-        <li onClick={() => { setMenu("AdminDashboard") }}><Link to='/AdminDashboard'>Admin Dashboard</Link>{menu === "AdminDashboard" ? <hr /> : null}</li>
+        <li onClick={() => { setMenu("Login") }}><Link to='/Login'>Login</Link>{menu === "Login" ? <hr /> : null}</li>
       </ul>
       
     </div>
@@ -34,3 +33,6 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
+// <li onClick={() => { setMenu("PaymentPage") }}><Link to='/PaymentPage'>Payment Page</Link>{menu === "PaymentPage" ? <hr /> : null}</li>
+// <li onClick={() => { setMenu("AdminDashboard") }}><Link to='/AdminDashboard'>Admin Dashboard</Link>{menu === "AdminDashboard" ? <hr /> : null}</li>

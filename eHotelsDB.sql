@@ -46,6 +46,7 @@ drop table if exists reservation_Chambre CASCADE;
         courriel VARCHAR(100) UNIQUE CHECK (courriel LIKE '%@%.%'),
         classement SMALLINT CHECK (classement BETWEEN 1 AND 5),
         chaine_ID INT REFERENCES Chaine_Hoteliere(chaine_ID)
+        ville VARCHAR(100) NOT NULL,
 	on update cascade
 	on delete cascade
     );
@@ -56,18 +57,20 @@ drop table if exists reservation_Chambre CASCADE;
         capacite SMALLINT CHECK (capacite > 0),
         extensible BOOLEAN DEFAULT FALSE,
         hotel_ID INT REFERENCES Hotel(hotel_ID)
+        superficie INT CHECK (superficie >= 0)
 	on update cascade
 	on delete cascade
     );
-    CREATE TABLE IF NOT EXISTS Contient (
-        nom VARCHAR(100),
-        chambre_ID INT REFERENCES Chambre_Hotel(chambre_ID),
-        PRIMARY KEY (nom, chambre_ID)
-		
-    );
+
     CREATE TABLE IF NOT EXISTS Commodite (
         nom VARCHAR(100) PRIMARY KEY,
         description TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS Contient (
+        nom VARCHAR(100) REFERENCES Commodite,
+        chambre_ID INT REFERENCES Chambre_Hotel(chambre_ID),
+        PRIMARY KEY (nom, chambre_ID)		
     );
 
 CREATE TABLE employe (
@@ -138,23 +141,23 @@ CREATE TABLE performe (
         ON DELETE CASCADE
 );
 
+create table probleme(
+nom varchar(100),
+desciption text,
+primary key (nom)
+);
+
 create table a(
 nom varchar(100),
 chambre_ID int,
 primary key (nom, chambre_ID),
-foreign key (nom) references commodite(nom)
+foreign key (nom) references probleme(nom)
 	match simple
 	on update cascade
 	on delete cascade,
 foreign key (chambre_ID) references chambre_hotel(chambre_ID)
 	on update cascade
 	on delete cascade
-);
-
-create table probleme(
-nom varchar(100),
-desciption text,
-primary key (nom)
 );
 
 create table evaluation(
@@ -249,186 +252,220 @@ execute procedure new_location();
     (5, 'InterContinental', 11);
 
     -- Hôtels pour la chaîne Marriott
-    INSERT INTO Hotel (hotel_ID, nom, nombre_chambres, adresse, telephone, courriel, classement, chaine_ID) VALUES
-    (1, 'Marriott Montreal', 6, '123 rue Sainte-Catherine, Montréal', '514-555-1234', 'contact.montreal@marriott.com', 4, 1),
-    (2, 'Marriott Toronto', 7, '200 Front St W, Toronto', '416-555-5678', 'contact.toronto@marriott.com', 5, 1),
-    (3, 'Marriott New York', 5, '20 Times Square, New York', '212-555-7890', 'contact.newyork@marriott.com', 4, 1),
-    (4, 'Marriott Miami', 6, '123 Ocean Dr, Miami', '305-555-2345', 'contact.miami@marriott.com', 5, 1),
-    (5, 'Marriott Chicago', 5, '10 N Wabash Ave, Chicago', '312-555-6789', 'contact.chicago@marriott.com', 4, 1),
-    (6, 'Marriott Los Angeles', 6, '900 W Olympic Blvd, Los Angeles', '323-555-9012', 'contact.losangeles@marriott.com', 3, 1),
-    (7, 'Marriott San Francisco', 5, '1500 Van Ness Ave, San Francisco', '415-555-2345', 'contact.sanfrancisco@marriott.com', 4, 1),
-    (8, 'Marriott Vancouver', 6, '901 Canada Pl, Vancouver', '604-555-3456', 'contact.vancouver@marriott.com', 5, 1),
-    (9, 'Marriott Ottawa', 5, '100 Laurier Ave W, Ottawa', '613-555-4567', 'contact.ottawa@marriott.com', 3, 1),
-    (10, 'Marriott Boston', 6, '10 Avery St, Boston', '617-555-5678', 'contact.boston@marriott.com', 4, 1);
+    INSERT INTO Hotel (hotel_ID, nom, nombre_chambres, adresse, telephone, courriel, classement, chaine_ID, ville) VALUES
+    (1, 'Marriott Montreal', 6, '123 rue Sainte-Catherine, Montréal', '514-555-1234', 'contact.montreal@marriott.com', 4, 1, 'Montreal'),
+    (2, 'Marriott Toronto', 7, '200 Front St W, Toronto', '416-555-5678', 'contact.toronto@marriott.com', 5, 1, 'Toronto'),
+    (3, 'Marriott New York', 5, '20 Times Square, New York', '212-555-7890', 'contact.newyork@marriott.com', 4, 1, 'New York'),
+    (4, 'Marriott Miami', 6, '123 Ocean Dr, Miami', '305-555-2345', 'contact.miami@marriott.com', 5, 1, 'Miami'),
+    (5, 'Marriott Chicago', 5, '10 N Wabash Ave, Chicago', '312-555-6789', 'contact.chicago@marriott.com', 4, 1, 'Chicago'),
+    (6, 'Marriott Los Angeles', 6, '900 W Olympic Blvd, Los Angeles', '323-555-9012', 'contact.losangeles@marriott.com', 3, 1, 'Los Angeles'),
+    (7, 'Marriott San Francisco', 5, '1500 Van Ness Ave, San Francisco', '415-555-2345', 'contact.sanfrancisco@marriott.com', 4, 1, 'San Francisco'),
+    (8, 'Marriott Vancouver', 6, '901 Canada Pl, Vancouver', '604-555-3456', 'contact.vancouver@marriott.com', 5, 1, 'Vancouver'),
+    (9, 'Marriott Ottawa', 5, '100 Laurier Ave W, Ottawa', '613-555-4567', 'contact.ottawa@marriott.com', 3, 1, 'Ottawa'),
+    (10, 'Marriott Boston', 6, '10 Avery St, Boston', '617-555-5678', 'contact.boston@marriott.com', 4, 1, 'Boston');
 
     -- Hôtels pour la chaîne Hilton (Deux hôtels dans la même zone)
     INSERT INTO Hotel (hotel_ID, nom, nombre_chambres, adresse, telephone, courriel, classement, chaine_ID) VALUES
-    (11, 'Hilton Toronto', 6, '145 Richmond St W, Toronto', '416-555-6789', 'contact.toronto@hilton.com', 5, 2),
-    (12, 'Hilton Montreal', 7, '1250 Rue de la Montagne, Montréal', '514-555-2345', 'contact.montreal@hilton.com', 4, 2),
-    (13, 'Hilton New York', 6, '1335 Avenue of the Americas, New York', '212-555-3456', 'contact.newyork@hilton.com', 5, 2),
-    (14, 'Hilton Los Angeles', 5, '777 W 8th St, Los Angeles', '323-555-4567', 'contact.losangeles@hilton.com', 4, 2),
-    (15, 'Hilton Chicago', 5, '720 S Michigan Ave, Chicago', '312-555-5678', 'contact.chicago@hilton.com', 4, 2),
-    (16, 'Hilton Miami', 6, '1601 Collins Ave, Miami', '305-555-6789', 'contact.miami@hilton.com', 5, 2),
-    (17, 'Hilton San Francisco', 5, '333 O’Farrell St, San Francisco', '415-555-7890', 'contact.sanfrancisco@hilton.com', 3, 2),
-    (18, 'Hilton Vancouver', 6, '433 Robson St, Vancouver', '604-555-8901', 'contact.vancouver@hilton.com', 4, 2),
-    (19, 'Hilton Ottawa', 5, '100 Queen St, Ottawa', '613-555-1234', 'contact.ottawa@hilton.com', 3, 2),
-    (20, 'Hilton Boston', 6, '89 Broad St, Boston', '617-555-2345', 'contact.boston@hilton.com', 4, 2);
+    (11, 'Hilton Toronto', 6, '145 Richmond St W, Toronto', '416-555-6789', 'contact.toronto@hilton.com', 5, 2, 'Toronto'),
+    (12, 'Hilton Montreal', 7, '1250 Rue de la Montagne, Montréal', '514-555-2345', 'contact.montreal@hilton.com', 4, 2, 'Montreal'),
+    (13, 'Hilton New York', 6, '1335 Avenue of the Americas, New York', '212-555-3456', 'contact.newyork@hilton.com', 5, 2, 'New York'),
+    (14, 'Hilton Los Angeles', 5, '777 W 8th St, Los Angeles', '323-555-4567', 'contact.losangeles@hilton.com', 4, 2, 'Los Angeles'),
+    (15, 'Hilton Chicago', 5, '720 S Michigan Ave, Chicago', '312-555-5678', 'contact.chicago@hilton.com', 4, 2, 'Chicago'),
+    (16, 'Hilton Miami', 6, '1601 Collins Ave, Miami', '305-555-6789', 'contact.miami@hilton.com', 5, 2, 'Miami'),
+    (17, 'Hilton San Francisco', 5, '333 O’Farrell St, San Francisco', '415-555-7890', 'contact.sanfrancisco@hilton.com', 3, 2, 'San Francisco'),
+    (18, 'Hilton Vancouver', 6, '433 Robson St, Vancouver', '604-555-8901', 'contact.vancouver@hilton.com', 4, 2, 'Vancouver'),
+    (19, 'Hilton Ottawa', 5, '100 Queen St, Ottawa', '613-555-1234', 'contact.ottawa@hilton.com', 3, 2, 'Ottawa'),
+    (20, 'Hilton Boston', 6, '89 Broad St, Boston', '617-555-2345', 'contact.boston@hilton.com', 4, 2, 'Boston');
 
     -- Hôtels pour la chaîne Hyatt 
     INSERT INTO Hotel (hotel_ID, nom, nombre_chambres, adresse, telephone, courriel, classement, chaine_ID) VALUES
-    (21, 'Hyatt New York', 5, '153 W 57th St, New York', '212-555-7891', 'contact.newyork@hyatt.com', 5, 3),
-    (22, 'Hyatt Toronto', 6, '370 King St W, Toronto', '416-555-8901', 'contact.toronto@hyatt.com', 4, 3),
-    (23, 'Hyatt Montreal', 5, '1250 Blvd de Maisonneuve O, Montréal', '514-555-1234', 'contact.montreal@hyatt.com', 4, 3),
-    (24, 'Hyatt Chicago', 6, '151 E Wacker Dr, Chicago', '312-555-2345', 'contact.chicago@hyatt.com', 4, 3),
-    (25, 'Hyatt Miami', 5, '400 SE 2nd Ave, Miami', '305-555-3456', 'contact.miami@hyatt.com', 3, 3),
-    (26, 'Hyatt San Francisco', 6, '333 O’Farrell St, San Francisco', '415-555-4567', 'contact.sanfrancisco@hyatt.com', 5, 3),
-    (27, 'Hyatt Vancouver', 5, '655 Burrard St, Vancouver', '604-555-5678', 'contact.vancouver@hyatt.com', 4, 3),
-    (28, 'Hyatt Los Angeles', 5, '1200 W 7th St, Los Angeles', '323-555-6789', 'contact.losangeles@hyatt.com', 4, 3),
-    (29, 'Hyatt Ottawa', 5, '100 Elgin St, Ottawa', '613-555-7890', 'contact.ottawa@hyatt.com', 3, 3);
+    (21, 'Hyatt New York', 5, '153 W 57th St, New York', '212-555-7891', 'contact.newyork@hyatt.com', 5, 3, 'New York'),
+    (22, 'Hyatt Toronto', 6, '370 King St W, Toronto', '416-555-8901', 'contact.toronto@hyatt.com', 4, 3, 'Toronto'),
+    (23, 'Hyatt Montreal', 5, '1250 Blvd de Maisonneuve O, Montréal', '514-555-1234', 'contact.montreal@hyatt.com', 4, 3, 'Montreal'),
+    (24, 'Hyatt Chicago', 6, '151 E Wacker Dr, Chicago', '312-555-2345', 'contact.chicago@hyatt.com', 4, 3, 'Chicago'),
+    (25, 'Hyatt Miami', 5, '400 SE 2nd Ave, Miami', '305-555-3456', 'contact.miami@hyatt.com', 3, 3, 'Miami'),
+    (26, 'Hyatt San Francisco', 6, '333 O’Farrell St, San Francisco', '415-555-4567', 'contact.sanfrancisco@hyatt.com', 5, 3, 'San Francisco'),
+    (27, 'Hyatt Vancouver', 5, '655 Burrard St, Vancouver', '604-555-5678', 'contact.vancouver@hyatt.com', 4, 3, 'Vancouver'),
+    (28, 'Hyatt Los Angeles', 5, '1200 W 7th St, Los Angeles', '323-555-6789', 'contact.losangeles@hyatt.com', 4, 3, 'Los Angeles'),
+    (29, 'Hyatt Ottawa', 5, '100 Elgin St, Ottawa', '613-555-7890', 'contact.ottawa@hyatt.com', 3, 3, 'Ottawa');
 
     -- Hôtels pour la chaîne Accor
     INSERT INTO Hotel (hotel_ID, nom, nombre_chambres, adresse, telephone, courriel, classement, chaine_ID) VALUES
-    (30, 'Ibis Montreal', 5, '1122 Rue St-Denis, Montréal', '514-555-6789', 'contact.montreal@accor.com', 3, 4),
-    (31, 'Ibis Toronto', 6, '200 Front St W, Toronto', '416-555-1234', 'contact.toronto@accor.com', 4, 4),
-    (32, 'Ibis New York', 5, '123 W 53rd St, New York', '212-555-2345', 'contact.newyork@accor.com', 3, 4),
-    (33, 'Ibis Los Angeles', 5, '5315 E 7th St, Los Angeles', '323-555-3456', 'contact.losangeles@accor.com', 4, 4),
-    (34, 'Ibis San Francisco', 5, '2800 Jones St, San Francisco', '415-555-4567', 'contact.sanfrancisco@accor.com', 3, 4),
-    (35, 'Ibis Miami', 6, '1776 Collins Ave, Miami', '305-555-5678', 'contact.miami@accor.com', 4, 4),
-    (36, 'Ibis Chicago', 5, '44 E Ontario St, Chicago', '312-555-6789', 'contact.chicago@accor.com', 3, 4),
-    (37, 'Ibis Vancouver', 5, '1122 Burrard St, Vancouver', '604-555-7890', 'contact.vancouver@accor.com', 4, 4);
+    (30, 'Ibis Montreal', 5, '1122 Rue St-Denis, Montréal', '514-555-6789', 'contact.montreal@accor.com', 3, 4, 'Montreal'),
+    (31, 'Ibis Toronto', 6, '200 Front St W, Toronto', '416-555-1234', 'contact.toronto@accor.com', 4, 4, 'Toronto'),
+    (32, 'Ibis New York', 5, '123 W 53rd St, New York', '212-555-2345', 'contact.newyork@accor.com', 3, 4, 'New York'),
+    (33, 'Ibis Los Angeles', 5, '5315 E 7th St, Los Angeles', '323-555-3456', 'contact.losangeles@accor.com', 4, 4, 'Los Angeles'),
+    (34, 'Ibis San Francisco', 5, '2800 Jones St, San Francisco', '415-555-4567', 'contact.sanfrancisco@accor.com', 3, 4, 'San Francisco'),
+    (35, 'Ibis Miami', 6, '1776 Collins Ave, Miami', '305-555-5678', 'contact.miami@accor.com', 4, 4, 'Miami'),
+    (36, 'Ibis Chicago', 5, '44 E Ontario St, Chicago', '312-555-6789', 'contact.chicago@accor.com', 3, 4, 'Chicago'),
+    (37, 'Ibis Vancouver', 5, '1122 Burrard St, Vancouver', '604-555-7890', 'contact.vancouver@accor.com', 4, 4, 'Vancouver');
 
     -- Hôtels pour la chaîne InterContinental 
     INSERT INTO Hotel (hotel_ID, nom, nombre_chambres, adresse, telephone, courriel, classement, chaine_ID) VALUES
-    (38, 'InterContinental New York', 6, '300 Park Ave, New York', '212-555-8901', 'contact.newyork@intercontinental.com', 5, 5),
-    (39, 'InterContinental Toronto', 6, '225 Front St W, Toronto', '416-555-1234', 'contact.toronto@intercontinental.com', 5, 5),
-    (40, 'InterContinental Montreal', 5, '360 Rue Saint-Antoine O, Montréal', '514-555-2345', 'contact.montreal@intercontinental.com', 4, 5),
-    (41, 'InterContinental Chicago', 5, '505 N Michigan Ave, Chicago', '312-555-3456', 'contact.chicago@intercontinental.com', 5, 5),
-    (42, 'InterContinental Los Angeles', 5, '900 Wilshire Blvd, Los Angeles', '323-555-4567', 'contact.losangeles@intercontinental.com', 4, 5),
-    (43, 'InterContinental San Francisco', 6, '888 Howard St, San Francisco', '415-555-5678', 'contact.sanfrancisco@intercontinental.com', 5, 5),
-    (44, 'InterContinental Miami', 6, '100 Chopin Plaza, Miami', '305-555-6789', 'contact.miami@intercontinental.com', 5, 5),
-    (45, 'InterContinental Vancouver', 6, '900 Burrard St, Vancouver', '604-555-7890', 'contact.vancouver@intercontinental.com', 4, 5);
+    (38, 'InterContinental New York', 6, '300 Park Ave, New York', '212-555-8901', 'contact.newyork@intercontinental.com', 5, 5, 'New York'),
+    (39, 'InterContinental Toronto', 6, '225 Front St W, Toronto', '416-555-1234', 'contact.toronto@intercontinental.com', 5, 5, 'Toronto'),
+    (40, 'InterContinental Montreal', 5, '360 Rue Saint-Antoine O, Montréal', '514-555-2345', 'contact.montreal@intercontinental.com', 4, 5, 'Montreal'),
+    (41, 'InterContinental Chicago', 5, '505 N Michigan Ave, Chicago', '312-555-3456', 'contact.chicago@intercontinental.com', 5, 5, 'Chicago'),
+    (42, 'InterContinental Los Angeles', 5, '900 Wilshire Blvd, Los Angeles', '323-555-4567', 'contact.losangeles@intercontinental.com', 4, 5, 'Los Angeles'),
+    (43, 'InterContinental San Francisco', 6, '888 Howard St, San Francisco', '415-555-5678', 'contact.sanfrancisco@intercontinental.com', 5, 5, 'San Francisco'),
+    (44, 'InterContinental Miami', 6, '100 Chopin Plaza, Miami', '305-555-6789', 'contact.miami@intercontinental.com', 5, 5, 'Miami'),
+    (45, 'InterContinental Vancouver', 6, '900 Burrard St, Vancouver', '604-555-7890', 'contact.vancouver@intercontinental.com', 4, 5, 'Vancouver');
 
     -- Hôtels pour la chaîne Marriott
     -- Marriott Montreal
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (6, 100.00, 'Vue sur la ville', 1, FALSE, 1),
-    (7, 150.00, 'Vue sur la ville', 2, TRUE, 1),
-    (8, 200.00, 'Vue sur la ville', 3, TRUE, 1),
-    (9, 250.00, 'Vue sur la ville', 4, FALSE, 1),
-    (10, 300.00, 'Vue sur la ville', 5, FALSE, 1);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (6, 100.00, 'Vue sur la ville', 1, FALSE, 1, 15),
+    (7, 150.00, 'Vue sur la ville', 2, TRUE, 1, 22),
+    (8, 200.00, 'Vue sur la ville', 3, TRUE, 1, 24),
+    (9, 250.00, 'Vue sur la ville', 4, FALSE, 1, 37),
+    (10, 300.00, 'Vue sur la ville', 5, FALSE, 1, 46);
 
     -- Marriott Toronto
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (11, 110.00, 'Vue sur la ville', 1, FALSE, 2),
-    (12, 160.00, 'Vue sur la ville', 2, FALSE, 2),
-    (13, 210.00, 'Vue sur la ville', 3, FALSE, 2),
-    (14, 260.00, 'Vue sur la ville', 4, TRUE, 2),
-    (15, 310.00, 'Vue sur la ville', 5, TRUE, 2);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (11, 110.00, 'Vue sur la ville', 1, FALSE, 2, 17),
+    (12, 160.00, 'Vue sur la ville', 2, FALSE, 2, 22),
+    (13, 210.00, 'Vue sur la ville', 3, FALSE, 2, 37),
+    (14, 260.00, 'Vue sur la ville', 4, TRUE, 2, 29),
+    (15, 310.00, 'Vue sur la ville', 5, TRUE, 2, 44);
 
     -- Marriott New York
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (16, 120.00, 'Vue sur la ville', 1, TRUE, 3),
-    (17, 170.00, 'Vue sur la ville', 2, TRUE, 3),
-    (18, 220.00, 'Vue sur la ville', 3, FALSE, 3),
-    (19, 270.00, 'Vue sur la ville', 4, FALSE, 3),
-    (20, 320.00, 'Vue sur la ville', 5, FALSE, 3);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (16, 120.00, 'Vue sur la ville', 1, TRUE, 3, 11),
+    (17, 170.00, 'Vue sur la ville', 2, TRUE, 3, 18),
+    (18, 220.00, 'Vue sur la ville', 3, FALSE, 3, 22),
+    (19, 270.00, 'Vue sur la ville', 4, FALSE, 3, 28),
+    (20, 320.00, 'Vue sur la ville', 5, FALSE, 3, 32);
 
     -- Marriott Miami
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (21, 130.00, 'Vue sur la mer', 1, FALSE, 4),
-    (22, 180.00, 'Vue sur la mer', 2, FALSE, 4),
-    (23, 230.00, 'Vue sur la mer', 3, TRUE, 4),
-    (24, 280.00, 'Vue sur la mer', 4, TRUE, 4),
-    (25, 330.00, 'Vue sur la mer', 5, FALSE, 4);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (21, 130.00, 'Vue sur la mer', 1, FALSE, 4, 15),
+    (22, 180.00, 'Vue sur la mer', 2, FALSE, 4, 24),
+    (23, 230.00, 'Vue sur la mer', 3, TRUE, 4, 28),
+    (24, 280.00, 'Vue sur la mer', 4, TRUE, 4, 38),
+    (25, 330.00, 'Vue sur la mer', 5, FALSE, 4, 43);
 
     -- Marriott Chicago
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (26, 140.00, 'Vue sur la ville', 1, FALSE, 5),
-    (27, 190.00, 'Vue sur la ville', 2, FALSE, 5),
-    (28, 240.00, 'Vue sur la ville', 3, FALSE, 5),
-    (29, 290.00, 'Vue sur la ville', 4, TRUE, 5),
-    (30, 340.00, 'Vue sur la ville', 5, TRUE, 5);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (26, 140.00, 'Vue sur la ville', 1, FALSE, 5, 19),
+    (27, 190.00, 'Vue sur la ville', 2, FALSE, 5, 23),
+    (28, 240.00, 'Vue sur la ville', 3, FALSE, 5, 28),
+    (29, 290.00, 'Vue sur la ville', 4, TRUE, 5, 33),
+    (30, 340.00, 'Vue sur la ville', 5, TRUE, 5, 44);
 
     -- Marriott Los Angeles
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (31, 150.00, 'Vue sur la mer', 1, FALSE, 6),
-    (32, 200.00, 'Vue sur la mer', 2, TRUE, 6),
-    (33, 250.00, 'Vue sur la mer', 3, TRUE, 6),
-    (34, 300.00, 'Vue sur la mer', 4, FALSE, 6),
-    (35, 350.00, 'Vue sur la mer', 5, FALSE, 6);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (31, 150.00, 'Vue sur la mer', 1, FALSE, 6, 8),
+    (32, 200.00, 'Vue sur la mer', 2, TRUE, 6, 12),
+    (33, 250.00, 'Vue sur la mer', 3, TRUE, 6, 21),
+    (34, 300.00, 'Vue sur la mer', 4, FALSE, 6, 29),
+    (35, 350.00, 'Vue sur la mer', 5, FALSE, 6, 34);
 
     -- Marriott San Francisco
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (36, 160.00, 'Vue sur la ville', 1, TRUE, 7),
-    (37, 210.00, 'Vue sur la ville', 2, TRUE, 7),
-    (38, 260.00, 'Vue sur la ville', 3, FALSE, 7),
-    (39, 310.00, 'Vue sur la ville', 4, FALSE, 7),
-    (40, 360.00, 'Vue sur la ville', 5, FALSE, 7);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (36, 160.00, 'Vue sur la ville', 1, TRUE, 7, 24),
+    (37, 210.00, 'Vue sur la ville', 2, TRUE, 7, 28),
+    (38, 260.00, 'Vue sur la ville', 3, FALSE, 7, 31),
+    (39, 310.00, 'Vue sur la ville', 4, FALSE, 7, 39),
+    (40, 360.00, 'Vue sur la ville', 5, FALSE, 7, 41);
 
     -- Marriott Vancouver
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (41, 170.00, 'Vue sur la mer', 1, TRUE, 8),
-    (42, 220.00, 'Vue sur la mer', 2, TRUE, 8),
-    (43, 270.00, 'Vue sur la mer', 3, FALSE, 8),
-    (44, 320.00, 'Vue sur la mer', 4, FALSE, 8),
-    (45, 370.00, 'Vue sur la mer', 5, FALSE, 8);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (41, 170.00, 'Vue sur la mer', 1, TRUE, 8, 21),
+    (42, 220.00, 'Vue sur la mer', 2, TRUE, 8, 29),
+    (43, 270.00, 'Vue sur la mer', 3, FALSE, 8, 33),
+    (44, 320.00, 'Vue sur la mer', 4, FALSE, 8, 35),
+    (45, 370.00, 'Vue sur la mer', 5, FALSE, 8, 41);
 
     -- Marriott Ottawa
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (46, 180.00, 'Vue sur la ville', 1, FALSE, 9),
-    (47, 230.00, 'Vue sur la ville', 2, FALSE, 9),
-    (48, 280.00, 'Vue sur la ville', 3, TRUE, 9),
-    (49, 330.00, 'Vue sur la ville', 4, TRUE, 9),
-    (50, 380.00, 'Vue sur la ville', 5, FALSE, 9);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (46, 180.00, 'Vue sur la ville', 1, FALSE, 9, 18),
+    (47, 230.00, 'Vue sur la ville', 2, FALSE, 9, 24),
+    (48, 280.00, 'Vue sur la ville', 3, TRUE, 9, 29),
+    (49, 330.00, 'Vue sur la ville', 4, TRUE, 9, 34),
+    (50, 380.00, 'Vue sur la ville', 5, FALSE, 9, 46);
 
     -- Marriott Boston
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (51, 190.00, 'Vue sur la ville', 1, TRUE, 10),
-    (52, 240.00, 'Vue sur la ville', 2, TRUE, 10),
-    (53, 290.00, 'Vue sur la ville', 3, FALSE, 10),
-    (54, 340.00, 'Vue sur la ville', 4, FALSE, 10),
-    (55, 390.00, 'Vue sur la ville', 5, FALSE, 10);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (51, 190.00, 'Vue sur la ville', 1, TRUE, 10, 17),
+    (52, 240.00, 'Vue sur la ville', 2, TRUE, 10, 19),
+    (53, 290.00, 'Vue sur la ville', 3, FALSE, 10, 25),
+    (54, 340.00, 'Vue sur la ville', 4, FALSE, 10, 25),
+    (55, 390.00, 'Vue sur la ville', 5, FALSE, 10, 34);
 
     -- Hôtels pour la chaîne Hilton
     -- Hilton Toronto
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (56, 200.00, 'Vue sur la ville', 1, FALSE, 11),
-    (57, 250.00, 'Vue sur la ville', 2, FALSE, 11),
-    (58, 300.00, 'Vue sur la ville', 3, TRUE, 11),
-    (59, 350.00, 'Vue sur la ville', 4, TRUE, 11),
-    (60, 400.00, 'Vue sur la ville', 5, FALSE, 11);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (56, 200.00, 'Vue sur la ville', 1, FALSE, 11, 20),
+    (57, 250.00, 'Vue sur la ville', 2, FALSE, 11, 26),
+    (58, 300.00, 'Vue sur la ville', 3, TRUE, 11, 31),
+    (59, 350.00, 'Vue sur la ville', 4, TRUE, 11, 45),
+    (60, 400.00, 'Vue sur la ville', 5, FALSE, 11, 50);
 
     -- Hilton Montreal
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (61, 210.00, 'Vue sur la ville', 1, FALSE, 12),
-    (62, 260.00, 'Vue sur la ville', 2, FALSE, 12),
-    (63, 310.00, 'Vue sur la ville', 3, TRUE, 12),
-    (64, 360.00, 'Vue sur la ville', 4, TRUE, 12),
-    (65, 410.00, 'Vue sur la ville', 5, FALSE, 12);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (61, 210.00, 'Vue sur la ville', 1, FALSE, 12, 22),
+    (62, 260.00, 'Vue sur la ville', 2, FALSE, 12, 22),
+    (63, 310.00, 'Vue sur la ville', 3, TRUE, 12, 27),
+    (64, 360.00, 'Vue sur la ville', 4, TRUE, 12, 35),
+    (65, 410.00, 'Vue sur la ville', 5, FALSE, 12, 47);
 
     -- Hilton New York
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (66, 220.00, 'Vue sur la ville', 1, TRUE, 13),
-    (67, 270.00, 'Vue sur la ville', 2, TRUE, 13),
-    (68, 320.00, 'Vue sur la ville', 3, FALSE, 13),
-    (69, 370.00, 'Vue sur la ville', 4, FALSE, 13),
-    (70, 420.00, 'Vue sur la ville', 5, FALSE, 13);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (66, 220.00, 'Vue sur la ville', 1, TRUE, 13, 18),
+    (67, 270.00, 'Vue sur la ville', 2, TRUE, 13, 19),
+    (68, 320.00, 'Vue sur la ville', 3, FALSE, 13, 22),
+    (69, 370.00, 'Vue sur la ville', 4, FALSE, 13, 24),
+    (70, 420.00, 'Vue sur la ville', 5, FALSE, 13, 27);
 
     -- Hilton Los Angeles
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (71, 230.00, 'Vue sur la mer', 1, FALSE, 14),
-    (72, 280.00, 'Vue sur la mer', 2, TRUE, 14),
-    (73, 330.00, 'Vue sur la mer', 3, TRUE, 14),
-    (74, 380.00, 'Vue sur la mer', 4, FALSE, 14),
-    (75, 430.00, 'Vue sur la mer', 5, FALSE, 14);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (71, 230.00, 'Vue sur la mer', 1, FALSE, 14, 15),
+    (72, 280.00, 'Vue sur la mer', 2, TRUE, 14, 25),
+    (73, 330.00, 'Vue sur la mer', 3, TRUE, 14, 33),
+    (74, 380.00, 'Vue sur la mer', 4, FALSE, 14, 38),
+    (75, 430.00, 'Vue sur la mer', 5, FALSE, 14, 42);
 
     -- Hilton Chicago
-    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID) VALUES
-    (76, 240.00, 'Vue sur la ville', 1, TRUE, 15),
-    (77, 290.00, 'Vue sur la ville', 2, TRUE, 15),
-    (78, 340.00, 'Vue sur la ville', 3, FALSE, 15),
-    (79, 390.00, 'Vue sur la ville', 4, FALSE, 15),
-    (80, 440.00, 'Vue sur la ville', 5, FALSE, 15);
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (76, 240.00, 'Vue sur la ville', 1, TRUE, 15, 18),
+    (77, 290.00, 'Vue sur la ville', 2, TRUE, 15,28),
+    (78, 340.00, 'Vue sur la ville', 3, FALSE, 15,33),
+    (79, 390.00, 'Vue sur la ville', 4, FALSE, 15,45),
+    (80, 440.00, 'Vue sur la ville', 5, FALSE, 15,50);
+
+    -- Autres Hôtels
+    INSERT INTO Chambre_Hotel (chambre_ID, prix, type_vue, capacite, extensible, hotel_ID, superficie) VALUES
+    (81, 200.00, 'Vue sur la ville', 1, FALSE, 16, 20),
+    (82, 250.00, 'Vue sur la ville', 2, FALSE, 17, 26),
+    (83, 300.00, 'Vue sur la ville', 3, TRUE, 18, 31),
+    (84, 350.00, 'Vue sur la ville', 4, TRUE, 19, 45),
+    (85, 400.00, 'Vue de montagne', 5, FALSE, 20, 50),
+    (86, 210.00, 'Vue sur la ville', 1, FALSE, 21, 22),
+    (87, 260.00, 'Vue sur la ville', 2, FALSE, 22, 22),
+    (88, 310.00, 'Vue de montagne', 3, TRUE, 23, 27),
+    (89, 360.00, 'Vue sur la ville', 4, TRUE, 24, 35),
+    (90, 410.00, 'Vue de montagne', 5, FALSE, 25, 47),
+    (91, 220.00, 'Vue sur la ville', 1, TRUE, 26, 18),
+    (92, 270.00, 'Vue sur la ville', 2, TRUE, 27, 19),
+    (93, 320.00, 'Vue de montagne', 3, FALSE, 28, 22),
+    (94, 370.00, 'Vue sur la ville', 4, FALSE, 29, 24),
+    (95, 420.00, 'Vue sur la ville', 5, FALSE, 30, 27),
+    (96, 230.00, 'Vue sur la mer', 1, FALSE, 31, 15),
+    (97, 280.00, 'Vue sur la mer', 2, TRUE, 32, 25),
+    (98, 330.00, 'Vue sur la mer', 3, TRUE, 33, 33),
+    (99, 380.00, 'Vue sur la mer', 4, FALSE, 34, 38),
+    (100, 430.00, 'Vue sur la mer', 5, FALSE, 35, 42),
+    (101, 240.00, 'Vue de montagne', 1, TRUE, 36, 18),
+    (102, 290.00, 'Vue sur la ville', 2, TRUE, 37, 28),
+    (103, 340.00, 'Vue sur la ville', 3, FALSE, 38, 33),
+    (104, 390.00, 'Vue sur la ville', 4, FALSE, 39, 45),
+    (105, 430.00, 'Vue sur la mer', 5, FALSE, 40, 42),
+    (106, 240.00, 'Vue de montagne', 1, TRUE, 41, 18),
+    (107, 290.00, 'Vue sur la ville', 2, TRUE, 42, 28),
+    (108, 340.00, 'Vue sur la ville', 3, FALSE, 43, 33),
+    (109, 390.00, 'Vue sur la ville', 4, FALSE, 44, 45),
+    (110, 240.00, 'Vue de montagne', 1, TRUE, 45, 18);
+
 
 -- Liste des employés avec leurs rôles
 SELECT p.nom, p.prenom, e.NAS, r.description AS role
@@ -459,3 +496,17 @@ CREATE TRIGGER chambre_hotel_verification
 BEFORE INSERT ON Chambre_Hotel
 FOR EACH ROW
 EXECUTE FUNCTION check_hotel_existence();
+
+update chambre_hotel
+set superficie = FLOOR(RANDOM()*41 + 10);
+
+SET search_path = 'Projet';
+
+INSERT INTO probleme (nom, description)
+VALUES 
+('Fuite d''eau', 'Un robinet qui coule, une canalisation qui fuit ou une infiltration d''eau au plafond.'),
+('Problèmes de chauffage/climatisation', 'Radiateur en panne, climatisation qui ne refroidit pas ou mauvaise isolation thermique.'),
+('Présence d''insectes ou de nuisibles', 'Punaises de lit, cafards ou rongeurs.'),
+('Mobilier ou équipement endommagé', 'Lit cassé, chaise bancale ou télévision hors service.'),
+('Serrure défectueuse', 'Porte qui ne ferme pas bien, clé qui ne fonctionne pas ou carte magnétique invalide.'),
+('Rideaux ou volets cassés', 'Impossible de bloquer la lumière ou de préserver son intimité.');
