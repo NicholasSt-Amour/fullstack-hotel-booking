@@ -103,57 +103,62 @@ app.post('/rooms', async (req, res) => {
     let query = `SELECT * FROM "${schema}"."chambre_hotel" C 
                  NATURAL JOIN "${schema}"."hotel" H WHERE 1=1`;
     const values = [];
+    let valueIndex = 1;
 
-    // Adding filters dynamically based on the request body
-    if (filters.startDate && filters.endDate) {
-        query += ' AND C.start_date >= $1 AND C.end_date <= $2';
-        values.push(filters.startDate, filters.endDate);
-    }
+    // Function to add conditions to the query and push values dynamically
+    const addCondition = (condition, value) => {
+        if (value !== undefined && value !== null && value !== '') {
+            query += ` AND ${condition}`;
+            values.push(value);
+            valueIndex++;
+        }
+    };
+
+    // Apply filters dynamically
+    // if (filters.startDate && filters.endDate) {
+    //     addCondition('C.start_date >= $' + valueIndex + ' AND C.end_date <= $' + valueIndex + 1, [filters.startDate, filters.endDate]);
+    // }
     if (filters.capacity) {
-        query += ' AND C.capacite >= $3';
-        values.push(filters.capacity);
+        addCondition('C.capacite >= $' + valueIndex, filters.capacity);
     }
     if (filters.hotelChain) {
-        query += ' AND H.hotel_chain_id = $4';
-        values.push(filters.hotelChain);
+        addCondition('H.chaine_ID = $' + valueIndex, filters.hotelChain);
     }
     if (filters.hotelCategory) {
-        query += ' AND H.hotel_category_id = $5';
-        values.push(filters.hotelCategory);
+        addCondition('H.classement = $' + valueIndex, filters.hotelCategory);
     }
     if (filters.priceMin) {
-        query += ' AND C.prix >= $6';
-        values.push(filters.priceMin);
+        addCondition('C.prix >= $' + valueIndex, filters.priceMin);
     }
     if (filters.priceMax) {
-        query += ' AND C.prix <= $7';
-        values.push(filters.priceMax);
+        addCondition('C.prix <= $' + valueIndex, filters.priceMax);
     }
     if (filters.viewType) {
-        query += ' AND C.type_vue = $8';
-        values.push(filters.viewType);
+        addCondition('C.type_vue = $' + valueIndex, filters.viewType);
     }
-    if (filters.amenities && filters.amenities.tv) {
-        query += ' AND C.amenities @> $9';
-        values.push('["tv"]');
-    }
-    if (filters.amenities && filters.amenities.airConditioning) {
-        query += ' AND C.amenities @> $10';
-        values.push('["airConditioning"]');
-    }
-    if (filters.amenities && filters.amenities.refrigerator) {
-        query += ' AND C.amenities @> $11';
-        values.push('["refrigerator"]');
-    }
+
+    // Check for checkbox values (booleans)
+    // if (filters.amenities) {
+    //     if (filters.amenities.tv) {
+    //         addCondition('C.amenities @> $' + valueIndex, ['tv']);
+    //     }
+    //     if (filters.amenities.airConditioning) {
+    //         addCondition('C.amenities @> $' + valueIndex, ['airConditioning']);
+    //     }
+    //     if (filters.amenities.refrigerator) {
+    //         addCondition('C.amenities @> $' + valueIndex, ['refrigerator']);
+    //     }
+    // }
+
+    // Handle extendable checkbox (true or false)
     if (filters.extendable !== undefined) {
-        query += ' AND C.extensible = $12';
-        values.push(filters.extendable);
+        addCondition('C.extensible = $' + valueIndex, filters.extendable);
     }
-    if (filters.issues && filters.issues.length > 0) {
-        query += ' AND C.chambre_id IN (SELECT chambre_id FROM "${schema}".a A ' +
-                 'NATURAL JOIN "${schema}".probleme P WHERE P.nom = ANY($13))';
-        values.push(filters.issues);
-    }
+
+    // Handle issues (a list of strings, checking if it exists in the problems table)
+    // if (filters.issues && filters.issues.length > 0) {
+    //     addCondition('C.chambre_ID IN (SELECT chambre_ID FROM "${schema}".probleme P WHERE P.nom = ANY($' + valueIndex + '))', filters.issues);
+    // }
 
     try {
         const result = await client.query(query, values);
