@@ -9,7 +9,7 @@ app.listen(8080, ()=>{
 console.log(app)
 */
 
-require('dotenv').config();
+require('dotenv').config();  
 const schema = process.env.DB_NAME
 const express = require('express');
 const cors = require('cors');
@@ -97,63 +97,63 @@ app.get('/problemes/:id', async (req, res) => {
     }
 });
 
-// Filtered rooms with specific parameters
-/*
 app.post('/rooms', async (req, res) => {
     const filters = req.body;
 
-    let query = `SELECT * FROM "${schema}"."chambre_hotel" WHERE 1=1`;
+    let query = `SELECT * FROM "${schema}"."chambre_hotel" C 
+                 NATURAL JOIN "${schema}"."hotel" H WHERE 1=1`;
     const values = [];
 
-    // // Add filters dynamically to the query
-    // if (filters.startDate && filters.endDate) {
-    //     query += ' AND start_date >= $1 AND end_date <= $2';
-    //     values.push(filters.startDate, filters.endDate);
-    // }
-    // if (filters.capacity) {
-    //     query += ' AND capacity >= $3';
-    //     values.push(filters.capacity);
-    // }
-    // if (filters.hotelChain) {
-    //     query += ' AND hotel_chain_id = $4';
-    //     values.push(filters.hotelChain);
-    // }
-    // if (filters.hotelCategory) {
-    //     query += ' AND hotel_category_id = $5';
-    //     values.push(filters.hotelCategory);
-    // }
-    // if (filters.priceMin) {
-    //     query += ' AND price >= $6';
-    //     values.push(filters.priceMin);
-    // }
-    // if (filters.priceMax) {
-    //     query += ' AND price <= $7';
-    //     values.push(filters.priceMax);
-    // }
-    // if (filters.viewType) {
-    //     query += ' AND view_type = $8';
-    //     values.push(filters.viewType);
-    // }
-    // if (filters.amenities && filters.amenities.tv) {
-    //     query += ' AND amenities @> $9';
-    //     values.push('["tv"]');
-    // }
-    // if (filters.amenities && filters.amenities.airConditioning) {
-    //     query += ' AND amenities @> $10';
-    //     values.push('["airConditioning"]');
-    // }
-    // if (filters.amenities && filters.amenities.refrigerator) {
-    //     query += ' AND amenities @> $11';
-    //     values.push('["refrigerator"]');
-    // }
-    // if (filters.extendable) {
-    //     query += ' AND extendable = $12';
-    //     values.push(true);
-    // }
-    // if (filters.issues) {
-    //     query += ' AND issues = $13';
-    //     values.push(filters.issues);
-    // }
+    // Adding filters dynamically based on the request body
+    if (filters.startDate && filters.endDate) {
+        query += ' AND C.start_date >= $1 AND C.end_date <= $2';
+        values.push(filters.startDate, filters.endDate);
+    }
+    if (filters.capacity) {
+        query += ' AND C.capacite >= $3';
+        values.push(filters.capacity);
+    }
+    if (filters.hotelChain) {
+        query += ' AND H.hotel_chain_id = $4';
+        values.push(filters.hotelChain);
+    }
+    if (filters.hotelCategory) {
+        query += ' AND H.hotel_category_id = $5';
+        values.push(filters.hotelCategory);
+    }
+    if (filters.priceMin) {
+        query += ' AND C.prix >= $6';
+        values.push(filters.priceMin);
+    }
+    if (filters.priceMax) {
+        query += ' AND C.prix <= $7';
+        values.push(filters.priceMax);
+    }
+    if (filters.viewType) {
+        query += ' AND C.type_vue = $8';
+        values.push(filters.viewType);
+    }
+    if (filters.amenities && filters.amenities.tv) {
+        query += ' AND C.amenities @> $9';
+        values.push('["tv"]');
+    }
+    if (filters.amenities && filters.amenities.airConditioning) {
+        query += ' AND C.amenities @> $10';
+        values.push('["airConditioning"]');
+    }
+    if (filters.amenities && filters.amenities.refrigerator) {
+        query += ' AND C.amenities @> $11';
+        values.push('["refrigerator"]');
+    }
+    if (filters.extendable !== undefined) {
+        query += ' AND C.extensible = $12';
+        values.push(filters.extendable);
+    }
+    if (filters.issues && filters.issues.length > 0) {
+        query += ' AND C.chambre_id IN (SELECT chambre_id FROM "${schema}".a A ' +
+                 'NATURAL JOIN "${schema}".probleme P WHERE P.nom = ANY($13))';
+        values.push(filters.issues);
+    }
 
     try {
         const result = await client.query(query, values);
@@ -163,7 +163,7 @@ app.post('/rooms', async (req, res) => {
         res.status(500).send("Error fetching filtered rooms");
     }
 });
-*/
+
 app.listen(8080, () => {
     console.log("App running on port 8080");
     console.log('Visit http://localhost:8080/');

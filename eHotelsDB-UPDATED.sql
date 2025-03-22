@@ -500,8 +500,6 @@ EXECUTE FUNCTION check_hotel_existence();
 update chambre_hotel
 set superficie = FLOOR(RANDOM()*41 + 10);
 
-SET search_path = 'Projet';
-
 INSERT INTO probleme (nom, description)
 VALUES 
 ('Fuite d''eau', 'Un robinet qui coule, une canalisation qui fuit ou une infiltration d''eau au plafond.'),
