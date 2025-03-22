@@ -1,46 +1,46 @@
 import React, { useEffect, useState } from "react";
 
-const DisplayHotels = () => {
-  const [hotels, setHotels] = useState([]);
+const DisplayRooms = () => {
+  const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch hotel data from backend
-    const fetchHotels = async () => {
+    // Fetch room data from backend
+    const fetchRooms = async () => {
       try {
         const response = await fetch("http://localhost:8080/rooms");
         const data = await response.json();
-        setHotels(data);
+        setRooms(data);
         setLoading(false);
       } catch (error) {
-        console.error("Error fetching hotels:", error);
+        console.error("Error fetching rooms:", error);
         setLoading(false);
       }
     };
 
-    fetchHotels();
+    fetchRooms();
   }, []);
 
   return (
     <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">Hotel Listings</h2>
+      <h2 className="text-xl font-bold mb-4">Room Listings</h2>
 
       {loading ? (
-        <p>Loading hotels...</p>
+        <p>Loading rooms...</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {hotels.map((hotel) => (
+          {rooms.map((room, index) => (
             <div
-              key={hotel.id || hotel.nom}
+              key={room.id_chambre || index}
               className="border rounded-xl shadow-md p-4 bg-white"
             >
-              <h3 className="text-lg font-semibold">{hotel.nom}</h3>
-              <p><strong>Address:</strong> {hotel.adresse}</p>
-              <p><strong>Category:</strong> {hotel.classe}</p>
-              <p><strong>Email:</strong> {hotel.courriel}</p>
-              <p><strong>Phone:</strong> {hotel.telephone}</p>
-              <p><strong>Number of Rooms:</strong> {hotel.nb_chambres}</p>
-              {/* Add more hotel fields as needed */}
+              <h3 className="text-lg font-semibold">Room #{room.id_chambre || index + 1}</h3>
+              <p><strong>Price:</strong> ${room.prix}</p>
+              <p><strong>Capacity:</strong> {room.capacite} people</p>
+              <p><strong>View Type:</strong> {room.type_vue}</p>
+              <p><strong>Extendable:</strong> {room.extensible ? "Yes" : "No"}</p>
+              <p><strong>Damages:</strong> {room.dommages || "None"}</p>
+              {/* Add other fields you want to show */}
             </div>
           ))}
         </div>
@@ -49,4 +49,4 @@ const DisplayHotels = () => {
   );
 };
 
-export default DisplayHotels;
+export default DisplayRooms;
