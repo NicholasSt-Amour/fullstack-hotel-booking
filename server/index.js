@@ -100,12 +100,13 @@ app.get('/problemes/:id', async (req, res) => {
 app.post('/rooms', async (req, res) => {
     const filters = req.body;
 
-    let query = `SELECT * FROM "${schema}"."chambre_hotel" C 
-                 NATURAL JOIN "${schema}"."hotel" H WHERE 1=1`;
+    let query = `SELECT C.chambre_ID, C.prix, C.type_vue, C.capacite, C.extensible, C.superficie, H.nom AS hotel_nom, H.classement
+                 FROM "${schema}"."chambre_hotel" C
+                 NATURAL JOIN "${schema}"."hotel" H 
+                 WHERE 1=1`;
     const values = [];
     let valueIndex = 1;
 
-    // Function to add conditions to the query and push values dynamically
     const addCondition = (condition, value) => {
         if (value !== undefined && value !== null && value !== '') {
             query += ` AND ${condition}`;
@@ -114,10 +115,6 @@ app.post('/rooms', async (req, res) => {
         }
     };
 
-    // Apply filters dynamically
-    // if (filters.startDate && filters.endDate) {
-    //     addCondition('C.start_date >= $' + valueIndex + ' AND C.end_date <= $' + valueIndex + 1, [filters.startDate, filters.endDate]);
-    // }
     if (filters.capacity) {
         addCondition('C.capacite >= $' + valueIndex, filters.capacity);
     }
@@ -133,32 +130,13 @@ app.post('/rooms', async (req, res) => {
     if (filters.priceMax) {
         addCondition('C.prix <= $' + valueIndex, filters.priceMax);
     }
-    if (filters.viewType) {
+    if (filters.viewType && filters.viewType !== '') {
+        // Only apply viewType filter if it's not an empty string
         addCondition('C.type_vue = $' + valueIndex, filters.viewType);
     }
-
-    // Check for checkbox values (booleans)
-    // if (filters.amenities) {
-    //     if (filters.amenities.tv) {
-    //         addCondition('C.amenities @> $' + valueIndex, ['tv']);
-    //     }
-    //     if (filters.amenities.airConditioning) {
-    //         addCondition('C.amenities @> $' + valueIndex, ['airConditioning']);
-    //     }
-    //     if (filters.amenities.refrigerator) {
-    //         addCondition('C.amenities @> $' + valueIndex, ['refrigerator']);
-    //     }
-    // }
-
-    // Handle extendable checkbox (true or false)
     if (filters.extendable !== undefined) {
         addCondition('C.extensible = $' + valueIndex, filters.extendable);
     }
-
-    // Handle issues (a list of strings, checking if it exists in the problems table)
-    // if (filters.issues && filters.issues.length > 0) {
-    //     addCondition('C.chambre_ID IN (SELECT chambre_ID FROM "${schema}".probleme P WHERE P.nom = ANY($' + valueIndex + '))', filters.issues);
-    // }
 
     try {
         const result = await client.query(query, values);
@@ -168,6 +146,7 @@ app.post('/rooms', async (req, res) => {
         res.status(500).send("Error fetching filtered rooms");
     }
 });
+
 
 app.listen(8080, () => {
     console.log("App running on port 8080");
