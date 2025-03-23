@@ -183,9 +183,9 @@ const RoomFilter = () => {
           Reset Filters
         </button>
       </form>
-
+      <div className="RoomListing">
       <h3>Available Rooms</h3>
-      <div className="room-list">
+      <div className="RoomListing-grid">
         {availableRooms.length ? (
           availableRooms.map((room) => (
             <RoomCard
@@ -203,6 +203,7 @@ const RoomFilter = () => {
         ) : (
           <p>No rooms found</p>
         )}
+      </div>
       </div>
     </div>
   );

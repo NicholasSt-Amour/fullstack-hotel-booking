@@ -7,35 +7,48 @@ export default function Reservation() {
     const { id } = useParams(); // Récupère l'ID depuis l'URL
     const [room, setRoom] = useState(null);
     const [problemes, setProblemes] = useState([]);
+    const [commmodites, setCommodites] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchRoomDetails = async () => {
-            try {
-                const response = await fetch(`http://localhost:8080/rooms/${id}`);
-                const data = await response.json();
-                setRoom(data);
-            } catch (error) {
-                console.error("Erreur lors de la récupération des détails:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
+      const fetchRoomDetails = async () => {
+        try {
+          const response = await fetch(`http://localhost:8080/rooms/${id}`);
+          const data = await response.json();
+          setRoom(data);
+        } catch (error) {
+          console.error("Erreur lors de la récupération des détails:", error);
+        } finally {
+          setLoading(false);
+        }
+      };
 
-        const fetchProblemDetails = async () => {
-          try {
-              const response = await fetch(`http://localhost:8080/problemes/${id}`);
-              const data = await response.json();
-              setProblemes(data);
-          } catch (error) {
-              console.error("Erreur lors de la récupération des détails:", error);
-          } finally {
-              setLoading(false);
-          }
+      const fetchProblemDetails = async () => {
+        try {
+          const response = await fetch(`http://localhost:8080/problemes/${id}`);
+          const data = await response.json();
+          setProblemes(data);
+        } catch (error) {
+          console.error("Erreur lors de la récupération des détails:", error);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const fetchCommoditesDetails = async () => {
+        try {
+          const response = await fetch(`http://localhost:8080/commodites/${id}`);
+          const data = await response.json();
+          setCommodites(data);
+        } catch (error) {
+          console.error("Erreur lors de la récupération des détails:", error);
+        } finally {
+          setLoading(false);
+        }
       };
       
       const fetchData = async () => {
-        await Promise.all([fetchRoomDetails(), fetchProblemDetails()]);
+        await Promise.all([fetchRoomDetails(), fetchProblemDetails(), fetchCommoditesDetails()]);
         setLoading(false);
       };
 
@@ -66,6 +79,7 @@ export default function Reservation() {
               problemes={problemes}
               email={room.courriel}
               telephone={room.telephone}
+              commmodites={commmodites}
               />
             ))}
           </div>

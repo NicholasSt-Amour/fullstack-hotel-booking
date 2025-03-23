@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
-import './Roomcard.css'
-import './RoomInfoContainer.css'
+import './Roomcard.css';
+import './RoomInfoContainer.css';
 
-const FullRoomInfo = ({ hotel, adresse, telephone, id, prix, vue, superficie, extensible, email, problemes, desc_probleme }) => {
+const FullRoomInfo = ({ hotel, adresse, telephone, id, prix, vue, superficie, extensible, email, commmodites, problemes }) => {
   return (
-    
+    <div>
     <div className="room-container">
       <div className="content">
         <h3 className="text-xl font-bold">{hotel}</h3>
@@ -17,11 +17,29 @@ const FullRoomInfo = ({ hotel, adresse, telephone, id, prix, vue, superficie, ex
         <p className="text-gray-700">Contact: {email}, {telephone}</p>
         <Link to={`/Reservation`} className="view-details">Réserver →</Link>
       </div>
+
+      <div className="commodite-container">
+      {problemes.length > 0 && (
+      <div className="content">
+      <h3 className="text-xl font-bold">Commodités offertent:</h3>
+      {commmodites.map((commo, index) => (
+            <div key={index} className="probleme-card">
+              <h4 className="text-xl font-bold">{commo.commodite}</h4>
+              <p className="text-gray-700">{commo.description}</p>
+            </div>
+        ))}
+      </div>
+      )}
+      </div>
+      </div>
       
       <div className="problemes-container">
       {problemes.length > 0 && (
       <div className="content">
-      <h3 className="text-xl font-bold">Problèmes possible avec la chambre:</h3>
+        <div className="probleme-header">
+          <img src={"/attention.png"} className="warning-icon" />
+          <h3 className="text-xl font-bold">Problèmes possible avec la chambre:</h3>
+      </div>
       {problemes.map((prob, index) => (
             <div key={index} className="probleme-card">
               <h4 className="text-xl font-bold">{prob.probleme}</h4>
@@ -31,7 +49,7 @@ const FullRoomInfo = ({ hotel, adresse, telephone, id, prix, vue, superficie, ex
       </div>
       )}
       </div>
-    </div>
+      </div>
   );
 };
 
