@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import '../style/RoomFilter.css';
+import RoomCard from "./Roomcard";
 
 const RoomFilter = () => {
   const initialFilters = {
@@ -163,13 +164,13 @@ const RoomFilter = () => {
 
         {/* Issues radio buttons */}
         <fieldset>
-          <legend>Room Issues/Damages:</legend>
+          <legend>No Room Issues/Damages:</legend>
           <label>
-            Okay
+            Yes
             <input type="radio" name="issues" value="okay" checked={filters.issues === "okay"} onChange={handleChange} />
           </label>
           <label>
-            Not Okay
+            No
             <input type="radio" name="issues" value="notOkay" checked={filters.issues === "notOkay"} onChange={handleChange} />
           </label>
         </fieldset>
@@ -184,23 +185,25 @@ const RoomFilter = () => {
       </form>
 
       <h3>Available Rooms</h3>
-      <ul>
+      <div className="room-list">
         {availableRooms.length ? (
           availableRooms.map((room) => (
-            <li key={room.chambre_id}> {/* Use chambre_id as the unique key */}
-              <h4>{room.hotel_nom}</h4> {/* Hotel name */}
-              <p>Chambre #{room.chambre_id}</p> {/* Room number */}
-              <p><strong>Prix:</strong> {room.prix} $/nuit</p> {/* Price */}
-              <p><strong>Vue:</strong> {room.type_vue}</p> {/* View */}
-              <p><strong>Superficie:</strong> {room.superficie} m²</p> {/* Area */}
-              <p><strong>Capacité:</strong> {room.capacite} personnes</p> {/* Capacity */}
-              <p><strong>Classement:</strong> {room.classement} étoile(s)</p> {/* Classement */}
-            </li>
+            <RoomCard
+              key={room.chambre_id}
+              hotel={room.hotel_nom}
+              id={room.chambre_id}
+              prix={room.prix}
+              vue={room.type_vue}
+              superficie={room.superficie}
+              capacite={room.capacite}
+              probleme_nom={room.probleme_nom ? room.probleme_nom : "Aucun problème"}
+              probleme_description={room.probleme_description}
+            />
           ))
         ) : (
           <p>No rooms found</p>
         )}
-      </ul>
+      </div>
     </div>
   );
 };

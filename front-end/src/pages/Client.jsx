@@ -4,7 +4,7 @@ export default function Client (){
     return (
         <>
         <RoomFilter/>
-        <DisplayRooms/>
+        
         </>
         
     )

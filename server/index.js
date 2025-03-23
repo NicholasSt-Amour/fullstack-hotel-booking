@@ -100,10 +100,24 @@ app.get('/problemes/:id', async (req, res) => {
 app.post('/rooms', async (req, res) => {
     const filters = req.body;
 
-    let query = `SELECT C.chambre_ID, C.prix, C.type_vue, C.capacite, C.extensible, C.superficie, H.nom AS hotel_nom, H.classement
-                 FROM "${schema}"."chambre_hotel" C
-                 NATURAL JOIN "${schema}"."hotel" H 
-                 WHERE 1=1`;
+    let query = `
+    SELECT 
+      C.chambre_ID, 
+      C.prix, 
+      C.type_vue, 
+      C.capacite, 
+      C.extensible, 
+      C.superficie, 
+      H.nom AS hotel_nom, 
+      H.classement, 
+      P.nom AS probleme_nom, 
+      P.description AS probleme_description
+    FROM "${schema}"."chambre_hotel" C
+    NATURAL JOIN "${schema}"."hotel" H 
+    LEFT JOIN "${schema}"."a" A ON C.chambre_ID = A.chambre_ID
+    LEFT JOIN "${schema}"."probleme" P ON A.nom = P.nom
+    WHERE 1=1
+  `;
     const values = [];
     let valueIndex = 1;
 
@@ -114,6 +128,12 @@ app.post('/rooms', async (req, res) => {
             valueIndex++;
         }
     };
+    // If issues filter is 'okay', filter for rooms with no problems
+    if (filters.issues === 'okay') {
+        query += ` AND P.nom IS NULL`; // No problems should be reported
+    }
+
+    
 
     if (filters.capacity) {
         addCondition('C.capacite >= $' + valueIndex, filters.capacity);
