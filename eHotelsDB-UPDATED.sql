@@ -569,3 +569,29 @@ VALUES (
     'Confirmée'
 );
 
+
+
+INSERT INTO commodite (nom, description) VALUES 
+('Wi-Fi gratuit', 'Accès Internet haut débit gratuit disponible dans la chambre.'),
+('Climatisation', 'Chambre équipée d''un climatiseur réglable pour un confort optimal.'),
+('Télévision', 'Télévision avec chaînes câblées et services de streaming disponibles.'),
+('Mini-bar', 'Réfrigérateur avec boissons et collations payantes.'),
+('Salle de bain privée', 'Salle de bain avec douche, baignoire et articles de toilette inclus.'),
+('Service de chambre', 'Possibilité de commander repas et boissons directement en chambre.'),
+('Coffre-fort', 'Coffre-fort pour ranger les objets de valeur en toute sécurité.'),
+('Machine à café', 'Machine à café avec dosettes incluses pour un café dès le réveil.'),
+('Balcon', 'Chambre avec balcon privé offrant une belle vue.'),
+('Lit King Size', 'Grand lit confortable pour un sommeil optimal.'),
+('Bureau de travail', 'Espace dédié avec bureau et chaise ergonomique.'),
+('Jacuzzi', 'Baignoire spa privée pour un moment de détente.'),
+('Piscine privée', 'Accès exclusif à une piscine directement depuis la chambre.'),
+('Accès PMR', 'Chambre adaptée aux personnes à mobilité réduite.');
+
+INSERT INTO contient (nom, chambre_id)
+	SELECT DISTINCT
+    	(ARRAY['Wi-Fi gratuit', 'Climatisation', 'Télévision', 'Mini-bar', 'Salle de bain privée', 
+        	'Service de chambre', 'Coffre-fort', 'Machine à café', 'Balcon', 'Lit King Size', 
+        	'Bureau de travail', 'Jacuzzi', 'Piscine privée', 'Accès PMR']
+    	)[FLOOR(RANDOM() * 14) + 1] as nom, -- Sélection aléatoire d'une commodité
+    	FLOOR(RANDOM() * (110 - 6 + 1)) + 6 as chambre_id -- Sélection aléatoire d'un chambre_id entre 6 et 110
+	FROM generate_series(1, 400);

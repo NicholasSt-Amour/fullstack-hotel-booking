@@ -97,6 +97,21 @@ app.get('/problemes/:id', async (req, res) => {
     }
 });
 
+app.get('/commodites/:id', async (req, res) => {
+    try {
+        const chambre_id = parseInt(req.params.id, 10)
+        const result = await client.query(
+            `SELECT  C.nom as commodite, C.description
+            From "${schema}".contient A
+            NATURAL JOIN "${schema}".commodite C
+            WHERE A.chambre_id = ${chambre_id};`);
+        res.json(result.rows);
+    } catch (err) {
+        console.error("Database query error:", err);
+        res.status(500).send("Error fetching rooms");
+    }
+});
+
 app.post('/rooms', async (req, res) => {
     const filters = req.body;
 
