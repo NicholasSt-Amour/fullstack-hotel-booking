@@ -539,33 +539,35 @@ VALUES
 ('Rideaux ou volets cassés', 21);
 
 -- -- Create the trigger function for updating price 
--- CREATE OR REPLACE FUNCTION set_reservation_price() 
--- RETURNS TRIGGER AS $$
--- BEGIN
---     -- Set prix in reservation_chambre to be the same as chambre_hotel's prix
---     SELECT chambre_hotel.prix 
---     INTO NEW.prix
---     FROM chambre_hotel
---     WHERE chambre_hotel.chambre_ID = NEW.chambre_ID;
-    
---     RETURN NEW;
--- END;
--- $$ LANGUAGE plpgsql;
+CREATE OR REPLACE FUNCTION set_reservation_price()
+RETURNS TRIGGER AS $$
+BEGIN
+    SELECT prix INTO NEW.prix FROM chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
--- -- Create the trigger itself
--- CREATE TRIGGER trigger_set_reservation_price
--- BEFORE INSERT ON reservation_chambre
--- FOR EACH ROW
--- EXECUTE FUNCTION set_reservation_price();
+CREATE TRIGGER before_insert_reservation
+BEFORE INSERT ON reservation_chambre
+FOR EACH ROW
+EXECUTE FUNCTION set_reservation_price();
+
 
 -- insertion de valeurs dans reservation pour tester si le filtre fonctionne pour les dates
-INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, prix, status)
+INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
 VALUES (
     76, 
     '2025-03-25', 
     '2025-04-05', 
     '2025-04-10', 
-    (SELECT prix FROM chambre_hotel WHERE chambre_ID = 76), 
+    'Confirmée'
+);
+INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
+VALUES (
+    78, 
+    '2025-03-25', 
+    '2025-04-05', 
+    '2025-04-10', 
     'Confirmée'
 );
 

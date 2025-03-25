@@ -63,6 +63,7 @@ const RoomFilter = () => {
 
   // Apply filters
   const applyFilters = async () => {
+    console.log("Filters sent to backend:", filters); 
     const response = await fetch("http://localhost:8080/rooms", {
       method: "POST",
       headers: {
