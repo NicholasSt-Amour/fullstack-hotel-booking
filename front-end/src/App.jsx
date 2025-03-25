@@ -9,7 +9,9 @@ import RoleSelector from './components/RoleSelector';
 import BookingPage from './pages/PaymentPage';
 import AdminDashboard from './pages/AdminDashboard';
 import Footer from './components/Footer';
+import ChambreInfo from './pages/ChambreInfo';
 import Reservation from './pages/Reservation';
+
 function App() {
   return (
     <Router>
@@ -21,8 +23,8 @@ function App() {
       <Route path="/HomePage" element={<HomePage />} />
       <Route path="/PaymentPage" element={<BookingPage />} />
       <Route path="/login" element={<RoleSelector />} />
-      <Route path="/reservation/:id" element={<Reservation/>} />
-
+      <Route path="/Reservation/:id" element={<ChambreInfo/>} />
+      <Route path="/Reservation" element={<Reservation/>} />
     </Routes>
     <Footer />
   </Router>
@@ -30,4 +32,3 @@ function App() {
 }
 
 export default App;
-//<Route path="/AdminDashboard" element={<AdminDashboard />} />

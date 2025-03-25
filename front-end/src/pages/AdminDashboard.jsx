@@ -55,7 +55,7 @@ const AdminDashboard = () => {
     }
 
     try {
-      const response = await fetch('http://localhost:8080/reservations', {
+      const response = await fetch('http://localhost:8080/location', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

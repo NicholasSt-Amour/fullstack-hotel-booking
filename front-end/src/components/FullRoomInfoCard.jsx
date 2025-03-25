@@ -19,7 +19,7 @@ const FullRoomInfo = ({ hotel, adresse, telephone, id, prix, vue, superficie, ex
       </div>
 
       <div className="commodite-container">
-      {problemes.length > 0 && (
+      {commmodites.length > 0 && (
       <div className="content">
       <h3 className="text-xl font-bold">Commodités offertent:</h3>
       {commmodites.map((commo, index) => (
