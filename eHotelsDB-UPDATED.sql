@@ -178,16 +178,20 @@ foreign key (client_ID) references client(NAS)
 
 create table reservation_chambre(
 reservation_ID int generated always as identity,
-chambre_id int,
+client_ID char(15),
+chambre_ID int,
 date_reservation date not null,
 date_debut date not null,
 date_fin date not null,
+prix NUMERIC(10,2) CHECK (prix >= 0),
 status varchar(50) check (status in ('Confirmée', 'Annulée', 'En attente')),
 primary key (reservation_ID),
 foreign key (chambre_ID) references chambre_hotel(chambre_ID)
 	on update cascade
+	on delete cascade,
+foreign key (client_ID) references client(NAS)
+	on update cascade
 	on delete cascade
-
 );
 
 create table location(
@@ -533,6 +537,35 @@ VALUES
 ('Serrure défectueuse', 12),
 ('Rideaux ou volets cassés', 11),
 ('Rideaux ou volets cassés', 21);
+
+-- -- Create the trigger function for updating price 
+-- CREATE OR REPLACE FUNCTION set_reservation_price() 
+-- RETURNS TRIGGER AS $$
+-- BEGIN
+--     -- Set prix in reservation_chambre to be the same as chambre_hotel's prix
+--     SELECT chambre_hotel.prix 
+--     INTO NEW.prix
+--     FROM chambre_hotel
+--     WHERE chambre_hotel.chambre_ID = NEW.chambre_ID;
+    
+--     RETURN NEW;
+-- END;
+-- $$ LANGUAGE plpgsql;
+
+-- -- Create the trigger itself
+-- CREATE TRIGGER trigger_set_reservation_price
+-- BEFORE INSERT ON reservation_chambre
+-- FOR EACH ROW
+-- EXECUTE FUNCTION set_reservation_price();
+
 -- insertion de valeurs dans reservation pour tester si le filtre fonctionne pour les dates
-INSERT INTO reservation_chambre (chambre_id, date_reservation, date_debut, date_fin, status)
-VALUES (6, '2025-03-25', '2025-04-05', '2025-04-10', 'Confirmée');
+INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, prix, status)
+VALUES (
+    76, 
+    '2025-03-25', 
+    '2025-04-05', 
+    '2025-04-10', 
+    (SELECT prix FROM chambre_hotel WHERE chambre_ID = 76), 
+    'Confirmée'
+);
+
