@@ -204,6 +204,7 @@ app.post('/location', async (req, res) => {
 app.post('/rooms', async (req, res) => {
     const filters = req.body;
 
+    // Start building the SQL query
     let query = `
     SELECT 
       C.chambre_ID, 
@@ -221,10 +222,12 @@ app.post('/rooms', async (req, res) => {
     LEFT JOIN "${schema}"."a" A ON C.chambre_ID = A.chambre_ID
     LEFT JOIN "${schema}"."probleme" P ON A.nom = P.nom
     WHERE 1=1
-  `;
+    `;
+
     const values = [];
     let valueIndex = 1;
 
+    // Function to add conditions dynamically
     const addCondition = (condition, value) => {
         if (value !== undefined && value !== null && value !== '') {
             query += ` AND ${condition}`;
@@ -232,13 +235,13 @@ app.post('/rooms', async (req, res) => {
             valueIndex++;
         }
     };
-    // If issues filter is 'okay', filter for rooms with no problems
+
+    // Filter for rooms with no problems
     if (filters.issues === 'okay') {
-        query += ` AND P.nom IS NULL`; // No problems should be reported
+        query += ` AND P.nom IS NULL`;
     }
 
-    
-
+    // Add additional filters (capacity, hotelChain, etc.)
     if (filters.capacity) {
         addCondition('C.capacite >= $' + valueIndex, filters.capacity);
     }
@@ -255,14 +258,31 @@ app.post('/rooms', async (req, res) => {
         addCondition('C.prix <= $' + valueIndex, filters.priceMax);
     }
     if (filters.viewType && filters.viewType !== '') {
-        // Only apply viewType filter if it's not an empty string
         addCondition('C.type_vue = $' + valueIndex, filters.viewType);
     }
     if (filters.extendable !== undefined) {
         addCondition('C.extensible = $' + valueIndex, filters.extendable);
     }
 
+    // If date filters are provided, ensure the room is available
+    if (filters.startDate && filters.endDate) {
+        query += `
+        AND NOT EXISTS (
+            SELECT 1
+            FROM "${schema}"."reservation_chambre" R
+            WHERE R.chambre_ID = C.chambre_ID
+            AND (
+                (R.date_debut <= $${valueIndex + 1} AND R.date_fin >= $${valueIndex})  -- Overlapping reservation check
+            )
+        )
+        `;
+        values.push(filters.startDate, filters.endDate);
+        valueIndex += 2;
+    }
+
+
     try {
+        // Execute the query
         const result = await client.query(query, values);
         res.json({ rooms: result.rows });
     } catch (err) {
@@ -270,6 +290,7 @@ app.post('/rooms', async (req, res) => {
         res.status(500).send("Error fetching filtered rooms");
     }
 });
+
 
 
 app.listen(8080, () => {

@@ -1,4 +1,4 @@
-set search_path = "Projet";
+set search_path = "eHotels";
 
     -- Creation des tables 
 DROP TABLE IF EXISTS Contient CASCADE;
@@ -178,11 +178,20 @@ foreign key (client_ID) references client(NAS)
 
 create table reservation_chambre(
 reservation_ID int generated always as identity,
+client_ID char(15),
+chambre_ID int,
 date_reservation date not null,
 date_debut date not null,
 date_fin date not null,
+prix NUMERIC(10,2) CHECK (prix >= 0),
 status varchar(50) check (status in ('Confirmée', 'Annulée', 'En attente')),
-primary key (reservation_ID)
+primary key (reservation_ID),
+foreign key (chambre_ID) references chambre_hotel(chambre_ID)
+	on update cascade
+	on delete cascade,
+foreign key (client_ID) references client(NAS)
+	on update cascade
+	on delete cascade
 );
 
 create table location(
@@ -223,25 +232,28 @@ foreign key (location_ID) references location(location_ID)
 	on delete cascade
 );
 
-create or replace function new_location ()
-returns trigger
-language PLPGSQL
-as $$
-Begin
-	insert into location(
-		date_debut, date_fin, montant_total, methode_paiement,
-		status_payement, client_ID, chambre_ID, employe_ID, reservation_ID)
-	values(
-	new.date_debut, new.date_fin, new.montant_total, new.methode_paiement,
-	'En attente', new.client_ID, new.chambre_ID, new.employe_ID, new.reservation_ID);
-	return new;
-End;
-$$;
+-- CREATE OR REPLACE FUNCTION new_location()
+-- RETURNS TRIGGER 
+-- LANGUAGE PLPGSQL 
+-- AS $$ 
+-- BEGIN
+--     INSERT INTO location (
+--         date_debut, date_fin, methode_paiement, 
+--         status_payement, client_ID, chambre_ID, employe_ID, reservation_ID
+--     )
+--     VALUES (
+--         NEW.date_debut, NEW.date_fin, NEW.methode_paiement,
+--         'En attente', NEW.client_ID, NEW.chambre_ID, NEW.employe_ID, NEW.reservation_ID
+--     );
+--     RETURN NEW;
+-- END;
+-- $$;
 
-create trigger location_chambre
-before insert on reservation_chambre
-for each row
-execute procedure new_location();
+
+-- create trigger location_chambre
+-- before insert on reservation_chambre
+-- for each row
+-- execute procedure new_location();
 
     -- Insertion des chaînes hôtelières
     INSERT INTO Chaine_Hoteliere (chaine_ID, nom, nombre_hotel) VALUES
@@ -257,7 +269,7 @@ execute procedure new_location();
     (2, 'Marriott Toronto', 7, '200 Front St W, Toronto', '416-555-5678', 'contact.toronto@marriott.com', 5, 1, 'Toronto'),
     (3, 'Marriott New York', 5, '20 Times Square, New York', '212-555-7890', 'contact.newyork@marriott.com', 4, 1, 'New York'),
     (4, 'Marriott Miami', 6, '123 Ocean Dr, Miami', '305-555-2345', 'contact.miami@marriott.com', 5, 1, 'Miami'),
-    (5, 'Marriott Chicago', 5, '10 N Wabash Ave, Chicago', '312-555-6789', 'contact.chicago@marriott.com', 4, 1, 'Chicago'),
+    (5, 'Marriott Chicago', 5, 'IN Wabash Ave, Chicago', '312-555-6789', 'contact.chicago@marriott.com', 4, 1, 'Chicago'),
     (6, 'Marriott Los Angeles', 6, '900 W Olympic Blvd, Los Angeles', '323-555-9012', 'contact.losangeles@marriott.com', 3, 1, 'Los Angeles'),
     (7, 'Marriott San Francisco', 5, '1500 Van Ness Ave, San Francisco', '415-555-2345', 'contact.sanfrancisco@marriott.com', 4, 1, 'San Francisco'),
     (8, 'Marriott Vancouver', 6, '901 Canada Pl, Vancouver', '604-555-3456', 'contact.vancouver@marriott.com', 5, 1, 'Vancouver'),
@@ -466,7 +478,6 @@ execute procedure new_location();
     (109, 390.00, 'Vue sur la ville', 4, FALSE, 44, 45),
     (110, 240.00, 'Vue de montagne', 1, TRUE, 45, 18);
 
-
 -- Liste des employés avec leurs rôles
 SELECT p.nom, p.prenom, e.NAS, r.description AS role
 FROM employe e
@@ -526,6 +537,41 @@ VALUES
 ('Serrure défectueuse', 12),
 ('Rideaux ou volets cassés', 11),
 ('Rideaux ou volets cassés', 21);
+
+-- -- Create the trigger function for updating price 
+CREATE OR REPLACE FUNCTION set_reservation_price()
+RETURNS TRIGGER AS $$
+BEGIN
+    SELECT prix INTO NEW.prix FROM chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER before_insert_reservation
+BEFORE INSERT ON reservation_chambre
+FOR EACH ROW
+EXECUTE FUNCTION set_reservation_price();
+
+
+-- insertion de valeurs dans reservation pour tester si le filtre fonctionne pour les dates
+INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
+VALUES (
+    76, 
+    '2025-03-25', 
+    '2025-04-05', 
+    '2025-04-10', 
+    'Confirmée'
+);
+INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
+VALUES (
+    78, 
+    '2025-03-25', 
+    '2025-04-05', 
+    '2025-04-10', 
+    'Confirmée'
+);
+
+
 
 INSERT INTO commodite (nom, description) VALUES 
 ('Wi-Fi gratuit', 'Accès Internet haut débit gratuit disponible dans la chambre.'),
