@@ -16,11 +16,9 @@ const Reserver = () => {
     // Handle form submissions
     const handleSubmit = async (e) => {
     e.preventDefault();
-    setReservationState(false);
+    setReservationState('');
 
-    let formData;
-
-      formData = {
+    let formData = {
         date_debut: checkInDate,
         date_fin: checkOutDate,
         client_id: nas,
@@ -28,6 +26,8 @@ const Reserver = () => {
         prix: prix,
       };
     
+      console.log("Sending data:", formData); 
+
     try {
       const response = await fetch('http://localhost:8080/reservation', {
         method: 'POST',
@@ -71,9 +71,9 @@ const Reserver = () => {
           </label>
           <button type="submit"> Réserver
           </button>
-          {reservation_complete & (
+          {reservation_complete && (
             <label> Votre réservation est complète pour le 
-            {checkInDate} au {checkOutDate} dans la chambre #{chambre_id} </label>)}
+             {checkInDate} au {checkOutDate} dans la chambre #{chambre_id} </label>)}
         </form>
       </div>
     </div>

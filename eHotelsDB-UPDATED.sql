@@ -1,4 +1,5 @@
-set search_path = "eHotels";
+set search_path = "Projet";
+-- AUSSI CHANGEGR LE NOM À LA LIGNE 594 (COMPLÈTEMENT À LA FIN)
 
     -- Creation des tables 
 DROP TABLE IF EXISTS Contient CASCADE;
@@ -538,19 +539,7 @@ VALUES
 ('Rideaux ou volets cassés', 11),
 ('Rideaux ou volets cassés', 21);
 
--- -- Create the trigger function for updating price 
-CREATE OR REPLACE FUNCTION set_reservation_price()
-RETURNS TRIGGER AS $$
-BEGIN
-    SELECT prix INTO NEW.prix FROM chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
 
-CREATE TRIGGER before_insert_reservation
-BEFORE INSERT ON reservation_chambre
-FOR EACH ROW
-EXECUTE FUNCTION set_reservation_price();
 
 
 -- insertion de valeurs dans reservation pour tester si le filtre fonctionne pour les dates
@@ -597,3 +586,17 @@ INSERT INTO contient (nom, chambre_id)
     	)[FLOOR(RANDOM() * 14) + 1] as nom, -- Sélection aléatoire d'une commodité
     	FLOOR(RANDOM() * (110 - 6 + 1)) + 6 as chambre_id -- Sélection aléatoire d'un chambre_id entre 6 et 110
 	FROM generate_series(1, 400);
+
+-- -- Create the trigger function for updating price 
+CREATE OR REPLACE FUNCTION set_reservation_price()
+RETURNS TRIGGER AS $$
+BEGIN
+    SELECT prix INTO NEW.prix FROM "Projet".chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER before_insert_reservation
+BEFORE INSERT ON reservation_chambre
+FOR EACH ROW
+EXECUTE FUNCTION set_reservation_price();

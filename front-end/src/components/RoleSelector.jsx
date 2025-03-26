@@ -19,6 +19,7 @@ const RoleSelector = () => {
       const data = await response.json();
 
       if (data.exists) {
+        localStorage.clear();
         localStorage.setItem("nas", nas);
         navigate("/client", { state: { role: "Client", nas } });
       } else {
@@ -32,9 +33,11 @@ const RoleSelector = () => {
         });
 
         const createData = await createResponse.json();
+        
+        localStorage.clear();
+        localStorage.setItem("nas", nas);
 
         if (createData.success) {
-          localStorage.setItem("nas", nas);
           navigate("/client", { state: { role: "Client", nas } });
         } else {
           setError("Échec de la création du compte.");
