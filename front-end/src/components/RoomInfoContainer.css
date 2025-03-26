@@ -1,0 +1,39 @@
+.room-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Aligne en haut */
+    gap: 40px; /* Espace entre les deux sections */
+    padding: 2rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .RoomListing-grid {
+    flex: 1; /* Prend la moitié de l'espace */
+  }
+  
+  .warning-icon {
+    width: 30px;  /* Ajuste la largeur */
+    height: auto; /* Garde le ratio */
+  }
+
+  .probleme-header {
+    display: flex;
+    align-items: center; /* Centre verticalement */
+    gap: 10px; /* Espace entre l’image et le texte */
+    justify-content: flex-start; /* Centre horizontalement */
+  }
+
+  .problemes-container {
+    display: flex;
+    align-items: flex-start; /* Aligne en haut */
+    padding: 2rem;
+  }
+
+  .commodite-container {
+    flex: 1; /* Prend l'autre moitié de l'espace */
+    max-width: 400px; /* Évite que la section soit trop large */
+    border-radius: 10px;
+  }
+  

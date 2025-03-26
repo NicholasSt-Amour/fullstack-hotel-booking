@@ -71,6 +71,24 @@
 .filter-form .filter-button:hover {
   background-color: #0056b3;
 }
+.filter-form .reset-button {
+  display: inline-block;
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1.2rem;
+  color: #fff;
+  background-color: #dc3545; /* Red color */
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-top: 10px;
+}
+
+.filter-form .reset-button:hover {
+  background-color: #e03e53; /* Slightly brighter red on hover */
+}
+
 
 /* Responsive styling for mobile */
 @media (max-width: 768px) {

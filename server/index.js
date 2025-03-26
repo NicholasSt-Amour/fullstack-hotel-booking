@@ -9,7 +9,7 @@ app.listen(8080, ()=>{
 console.log(app)
 */
 
-require('dotenv').config();
+require('dotenv').config();  
 const schema = process.env.DB_NAME
 const express = require('express');
 const cors = require('cors');
@@ -56,7 +56,7 @@ app.get('/hotels', async (req, res) => {
 
 app.get('/rooms', async (req, res) => {
     try {
-        const result = await client.query(`SELECT * FROM "${schema}"."chambre_hotel";`);
+        const result = await client.query(`SELECT * FROM "${schema}"."chambre_hotel" NATURAL JOIN "${schema}"."hotel";`);
         res.json(result.rows);
     } catch (err) {
         console.error("Database query error:", err);
@@ -64,74 +64,225 @@ app.get('/rooms', async (req, res) => {
     }
 });
 
-app.get('/ottawa/cheap', async (req, res) => {
+app.get('/rooms/:id', async (req, res) => {
     try {
-        const result = await client.query(`SELECT C.prix, C.type_vue, C.capacite, H.adresse FROM "${schema}".Chambre_Hotel AS C NATURAL JOIN "Projet".Hotel AS H WHERE C.prix < 200 and H.nom LIKE '%Ottawa%';`);
+        const chambre_id = parseInt(req.params.id, 10)
+        const result = await client.query(
+            `SELECT C.chambre_id, C.prix, C.type_vue, C.capacite, 
+                C.extensible, C.superficie, 
+                H.nom, H.adresse, H.telephone, H.courriel, 
+                H.ville
+            From "${schema}".chambre_hotel C
+            NATURAL JOIN "${schema}".hotel H
+            WHERE C.chambre_id = ${chambre_id};`);
         res.json(result.rows);
     } catch (err) {
-        console.error("Database querry error:", err);
-        res.status(500).send("Error fetching rooms in Ottawa that cost less than 200$")
+        console.error("Database query error:", err);
+        res.status(500).send("Error fetching rooms");
+    }
+});
+
+app.get('/problemes/:id', async (req, res) => {
+    try {
+        const chambre_id = parseInt(req.params.id, 10)
+        const result = await client.query(
+            `SELECT  P.nom as probleme, P.description
+            From "${schema}".a A
+            NATURAL JOIN "${schema}".probleme P
+            WHERE A.chambre_id = ${chambre_id};`);
+        res.json(result.rows);
+    } catch (err) {
+        console.error("Database query error:", err);
+        res.status(500).send("Error fetching rooms");
+    }
+});
+
+app.get('/commodites/:id', async (req, res) => {
+    try {
+        const chambre_id = parseInt(req.params.id, 10)
+        const result = await client.query(
+            `SELECT  C.nom as commodite, C.description
+            From "${schema}".contient A
+            NATURAL JOIN "${schema}".commodite C
+            WHERE A.chambre_id = ${chambre_id};`);
+        res.json(result.rows);
+    } catch (err) {
+        console.error("Database query error:", err);
+        res.status(500).send("Error fetching commodites");
+    }
+});
+
+app.get('/NAS/:nas', async (req, res) => {
+    try {
+        const nas = req.params.nas
+        const result = await client.query(
+            `SELECT nas FROM "${schema}".client
+            WHERE nas = $1`,[nas]);
+            res.json({ exists: result.rows.length > 0 });
+    } catch (err) {
+        console.error("Database query error:", err);
+        res.status(500).send(`${err}, Error fetching nas`);
     }
 })
 
+app.post('/create-client', async (req, res) => {
+    const { nas } = req.body;
+    const now = new Date();
+    const date = now.toISOString(); 
+
+    const query = 
+    `INSERT INTO "${schema}".client (nas, date_enregistrement)
+    VALUES ($1, $2) RETURNING *;`
+
+    const values = [nas, date];
+
+    try {
+        const result = await client.query(query, values);
+        res.json(result); 
+    } catch (err) {
+        console.error('Error inserting data:', err);
+        res.status(500).send('Error inserting client');
+    }
+})
+
+app.post('/reservation', async(req, res) => {
+    const date = now.toISOString(); 
+    const status = 'En attente';
+    const {date_debut, date_fin, client_id, chambre_id, prix} = req.body;
+
+    const query = 
+    `INSERT INTO "${schema}".reservation_chambre (date_reservation, date_debut, date_fin, status, client_id, chambre_id, prix)
+    VALUES ()
+    VALUES (${date}, $1, $2, ${status}, $3, $4, $5) RETURNING *;`
+
+    const values = [date, date_debut, date_fin, status, client_id, chambre_id, prix];
+    try {
+        const result = await client.query(query, values);
+        res.json(result); 
+    } catch (err) {
+        console.error('Error inserting data:', err);
+        res.status(500).send('Error inserting reservation');
+    }
+})
+
+// reservation to location
+app.post('/location', async (req, res) => {
+    const { checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID, reservationId } = req.body;
+
+   
+    const query = reservationId
+        ? `
+        INSERT INTO "${schema}".location (
+            date_debut, date_fin, montant_total, 
+            methode_paiement, status_payement, client_id, reservation_id
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;`
+        : `
+        INSERT INTO "${schema}".location (
+            date_debut, date_fin, montant_total, 
+            methode_paiement, status_payement, client_id
+        )
+        VALUES ($1, $2, $3, $4, $5, $6) RETURNING *;`;
+
+    const values = reservationId
+        ? [checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID, reservationId]
+        : [checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID];
+
+    try {
+        const result = await client.query(query, values);
+        res.json(result.rows[0]); 
+    } catch (err) {
+        console.error('Error inserting data:', err);
+        res.status(500).send('Error inserting reservation');
+    }
+});
+
+
+  
 // Filtered rooms with specific parameters
+
 app.post('/rooms', async (req, res) => {
     const filters = req.body;
 
-    let query = `SELECT * FROM "${schema}"."chambre_hotel" WHERE 1=1`;
-    const values = [];
+    // Start building the SQL query
+    let query = `
+    SELECT 
+      C.chambre_ID, 
+      C.prix, 
+      C.type_vue, 
+      C.capacite, 
+      C.extensible, 
+      C.superficie, 
+      H.nom AS hotel_nom, 
+      H.classement, 
+      P.nom AS probleme_nom, 
+      P.description AS probleme_description
+    FROM "${schema}"."chambre_hotel" C
+    NATURAL JOIN "${schema}"."hotel" H 
+    LEFT JOIN "${schema}"."a" A ON C.chambre_ID = A.chambre_ID
+    LEFT JOIN "${schema}"."probleme" P ON A.nom = P.nom
+    WHERE 1=1
+    `;
 
-    // // Add filters dynamically to the query
-    // if (filters.startDate && filters.endDate) {
-    //     query += ' AND start_date >= $1 AND end_date <= $2';
-    //     values.push(filters.startDate, filters.endDate);
-    // }
-    // if (filters.capacity) {
-    //     query += ' AND capacity >= $3';
-    //     values.push(filters.capacity);
-    // }
-    // if (filters.hotelChain) {
-    //     query += ' AND hotel_chain_id = $4';
-    //     values.push(filters.hotelChain);
-    // }
-    // if (filters.hotelCategory) {
-    //     query += ' AND hotel_category_id = $5';
-    //     values.push(filters.hotelCategory);
-    // }
-    // if (filters.priceMin) {
-    //     query += ' AND price >= $6';
-    //     values.push(filters.priceMin);
-    // }
-    // if (filters.priceMax) {
-    //     query += ' AND price <= $7';
-    //     values.push(filters.priceMax);
-    // }
-    // if (filters.viewType) {
-    //     query += ' AND view_type = $8';
-    //     values.push(filters.viewType);
-    // }
-    // if (filters.amenities && filters.amenities.tv) {
-    //     query += ' AND amenities @> $9';
-    //     values.push('["tv"]');
-    // }
-    // if (filters.amenities && filters.amenities.airConditioning) {
-    //     query += ' AND amenities @> $10';
-    //     values.push('["airConditioning"]');
-    // }
-    // if (filters.amenities && filters.amenities.refrigerator) {
-    //     query += ' AND amenities @> $11';
-    //     values.push('["refrigerator"]');
-    // }
-    // if (filters.extendable) {
-    //     query += ' AND extendable = $12';
-    //     values.push(true);
-    // }
-    // if (filters.issues) {
-    //     query += ' AND issues = $13';
-    //     values.push(filters.issues);
-    // }
+    const values = [];
+    let valueIndex = 1;
+
+    // Function to add conditions dynamically
+    const addCondition = (condition, value) => {
+        if (value !== undefined && value !== null && value !== '') {
+            query += ` AND ${condition}`;
+            values.push(value);
+            valueIndex++;
+        }
+    };
+
+    // Filter for rooms with no problems
+    if (filters.issues === 'okay') {
+        query += ` AND P.nom IS NULL`;
+    }
+
+    // Add additional filters (capacity, hotelChain, etc.)
+    if (filters.capacity) {
+        addCondition('C.capacite >= $' + valueIndex, filters.capacity);
+    }
+    if (filters.hotelChain) {
+        addCondition('H.chaine_ID = $' + valueIndex, filters.hotelChain);
+    }
+    if (filters.hotelCategory) {
+        addCondition('H.classement = $' + valueIndex, filters.hotelCategory);
+    }
+    if (filters.priceMin) {
+        addCondition('C.prix >= $' + valueIndex, filters.priceMin);
+    }
+    if (filters.priceMax) {
+        addCondition('C.prix <= $' + valueIndex, filters.priceMax);
+    }
+    if (filters.viewType && filters.viewType !== '') {
+        addCondition('C.type_vue = $' + valueIndex, filters.viewType);
+    }
+    if (filters.extendable !== undefined) {
+        addCondition('C.extensible = $' + valueIndex, filters.extendable);
+    }
+
+    // If date filters are provided, ensure the room is available
+    if (filters.startDate && filters.endDate) {
+        query += `
+        AND NOT EXISTS (
+            SELECT 1
+            FROM "${schema}"."reservation_chambre" R
+            WHERE R.chambre_ID = C.chambre_ID
+            AND (
+                (R.date_debut <= $${valueIndex + 1} AND R.date_fin >= $${valueIndex})  -- Overlapping reservation check
+            )
+        )
+        `;
+        values.push(filters.startDate, filters.endDate);
+        valueIndex += 2;
+    }
+
 
     try {
+        // Execute the query
         const result = await client.query(query, values);
         res.json({ rooms: result.rows });
     } catch (err) {
@@ -139,6 +290,8 @@ app.post('/rooms', async (req, res) => {
         res.status(500).send("Error fetching filtered rooms");
     }
 });
+
+
 
 app.listen(8080, () => {
     console.log("App running on port 8080");

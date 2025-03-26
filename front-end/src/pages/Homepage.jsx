@@ -16,15 +16,8 @@ const HomePage = () => {
       </header>
 
       <section className="p-8">
-        <h2 className="text-2xl font-bold">Nos chambres populaires</h2>
-        <div className="grid grid-cols-3 gap-4 mt-4">
-          <RoomCard name="Suite Deluxe" price="120" image={Deluxe} />
-          <RoomCard name="Vue Mer" price="80" image={VueMer}/>
-          <RoomCard name="Vue Montagne" price="200" image={VueMontagne} />
-        </div>
       </section>
-
-      <Link to="/HomePage" className="block text-center mt-6 text-blue-500">Voir toutes les chambres →</Link>
+      <Link to="/Client" className="block text-center mt-6 text-blue-500">Voir toutes les chambres →</Link>
     </div>
   );
 };

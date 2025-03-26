@@ -4,10 +4,14 @@ import Home from './pages/Home';
 import Client from './pages/Client';
 import Navbar from './components/Navbar';
 import HomePage from './pages/Homepage';
+import RoleSelector from './components/RoleSelector';
 
 import BookingPage from './pages/PaymentPage';
 import AdminDashboard from './pages/AdminDashboard';
 import Footer from './components/Footer';
+import ChambreInfo from './pages/ChambreInfo';
+import Reservation from './pages/Reservation';
+
 function App() {
   return (
     <Router>
@@ -15,10 +19,12 @@ function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/client" element={<Client />} />
-      <Route path="/employee" element={<Client />} />
+      <Route path="/employee" element={<AdminDashboard />} />
       <Route path="/HomePage" element={<HomePage />} />
       <Route path="/PaymentPage" element={<BookingPage />} />
-      <Route path="/AdminDashboard" element={<AdminDashboard />} />
+      <Route path="/login" element={<RoleSelector />} />
+      <Route path="/Reservation/:id" element={<ChambreInfo/>} />
+      <Route path="/Reservation" element={<Reservation/>} />
     </Routes>
     <Footer />
   </Router>

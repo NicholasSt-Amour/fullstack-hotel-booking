@@ -8,7 +8,7 @@ const DisplayRooms = () => {
     // Fetch room data from backend
     const fetchRooms = async () => {
       try {
-        const response = await fetch("http://localhost:8080/rooms");
+        const response = await fetch("http://localhost:8080/hotels");
         const data = await response.json();
         setRooms(data);
         setLoading(false);
