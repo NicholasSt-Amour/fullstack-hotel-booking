@@ -1,14 +1,17 @@
 import { Link } from "react-router-dom";
-import './Roomcard.css'
+import './RoomCard.css';
 
-const RoomCard = ({ id, name, price, image }) => {
+const RoomCard = ({ hotel, id, prix, vue, superficie, capacite }) => {
   return (
     <div className="room-card">
-      <img src={image} alt={name} className="w-full h-48 object-cover" />
       <div className="content">
-        <h3 className="text-xl font-bold">{name}</h3>
-        <p className="text-gray-700">{price}€/nuit</p>
-        <Link to={`/HomePage`} className="view-details">Voir détails →</Link>
+        <h3 className="text-xl font-bold">{hotel}</h3>
+        <p className="text-gray-700">Chambre #{id}</p>
+        <p className="text-gray-700">Prix: {prix}$/nuit</p>
+        <p className="text-gray-700">Vue: {vue}</p>
+        <p className="text-gray-700">Superficie: {superficie}m²</p>
+        <p className="text-gray-700">Capacité: {capacite} personnes</p>
+        <Link to={`/Reservation/${id}`} className="view-details">Voir détails →</Link>
       </div>
     </div>
   );
