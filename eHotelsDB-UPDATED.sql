@@ -508,7 +508,7 @@ VALUES (
     76, 
     '2025-03-25', 
     '2025-04-05', 
-    '2025-04-10,
+    '2025-04-10',
     'Confirmée'
 );
 INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
@@ -580,3 +580,40 @@ CREATE TRIGGER create_client
 BEFORE INSERT ON personne
 FOR EACH ROW
 EXECUTE FUNCTION create_client_func();
+
+--indexes
+CREATE INDEX idx_reservation_chambre_dates ON reservation_chambre(chambre_ID, date_debut, date_fin);
+CREATE INDEX idx_hotel_chaine ON hotel(chaine_ID);
+CREATE INDEX idx_chambre_hotel_hotelID_capacite ON chambre_hotel(hotel_ID, capacite);
+
+--View 1 
+CREATE VIEW nombre_chambres_disponibles_par_zone AS
+SELECT 
+    H.ville,
+    COUNT(C.chambre_ID) AS nombre_chambres_disponibles
+FROM 
+    chambre_hotel C
+JOIN 
+    hotel H ON C.hotel_ID = H.hotel_ID
+LEFT JOIN 
+    reservation_chambre R ON C.chambre_ID = R.chambre_ID
+    AND (
+        R.date_debut BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days'
+        OR R.date_fin BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days'
+    )
+WHERE
+    R.reservation_ID IS NULL
+GROUP BY 
+    H.ville;
+
+--View 2 
+CREATE VIEW capacite_chambres_hotel_specifique AS
+SELECT 
+    C.chambre_ID,
+    C.capacite,
+    H.nom AS hotel_nom,
+    H.hotel_ID
+FROM 
+    chambre_hotel C
+JOIN 
+    hotel H ON C.hotel_ID = H.hotel_ID;
