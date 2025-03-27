@@ -27,7 +27,7 @@ const PaymentPage = () => {
           </label>
 
           <label>
-            Amount:
+            Total Amount:
             <input
               type="number"
               value={amount}
@@ -41,9 +41,9 @@ const PaymentPage = () => {
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
             >
-              <option value="credit-card">Credit Card</option>
-              <option value="cash">Cash</option>
-              <option value="bank-transfer">Bank Transfer</option>
+              <option value="credit-card">Carte de crédit</option>
+              <option value="cash">Espèces</option>
+              <option value="bank-transfer">Virement bancaire</option>
             </select>
           </label>
 
