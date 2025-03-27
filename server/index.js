@@ -125,20 +125,36 @@ app.get('/NAS/:nas', async (req, res) => {
     }
 })
 
-app.post('/create-client', async (req, res) => {
-    const { nas } = req.body;
-    const now = new Date();
-    const date = now.toISOString(); 
-
+app.post('/create-person', async (req, res) => {
+    const { nas, prenom, nom, adresse } = req.body;
+    
     const query = 
-    `INSERT INTO "${schema}".client (nas, date_enregistrement)
-    VALUES ($1, $2) RETURNING *;`
+    `INSERT INTO "${schema}".personne (nas, prenom, nom, adresse)
+    VALUES ($1, $2, $3, $4) RETURNING *;`
 
-    const values = [nas, date];
+    const values = [nas, prenom, nom, adresse];
 
     try {
-        const result = await client.query(query, values);
-        res.json(result); 
+        await client.query(query, values);
+        return res.status(201).json({ success: true }); 
+    } catch (err) {
+        console.error('Error inserting data:', err);
+        res.status(500).send('Error inserting client');
+    }
+})
+
+app.post('/create-employee', async (req, res) => {
+    const { nas } = req.body;
+    
+    const query = 
+    `INSERT INTO "${schema}".employe (nas)
+    VALUES ($1) RETURNING *;`
+
+    const values = [nas];
+
+    try {
+        await client.query(query, values);
+        return res.status(201).json({ success: true }); 
     } catch (err) {
         console.error('Error inserting data:', err);
         res.status(500).send('Error inserting client');
@@ -146,22 +162,26 @@ app.post('/create-client', async (req, res) => {
 })
 
 app.post('/reservation', async(req, res) => {
+    const now = new Date(); 
     const date = now.toISOString(); 
-    const status = 'En attente';
     const {date_debut, date_fin, client_id, chambre_id, prix} = req.body;
+    const status = 'En attente';
+
+    if (!date_debut || !date_fin || !client_id || !chambre_id || !prix) {
+        return res.status(400).json({ error: "Missing required fields" });
+    }
 
     const query = 
-    `INSERT INTO "${schema}".reservation_chambre (date_reservation, date_debut, date_fin, status, client_id, chambre_id, prix)
-    VALUES ()
-    VALUES (${date}, $1, $2, ${status}, $3, $4, $5) RETURNING *;`
+    `INSERT INTO "${schema}".reservation_chambre (date_reservation, date_debut, date_fin, status, client_id, chambre_id)
+    VALUES ($1, $2, $3, $4, $5, $6) RETURNING *;`
 
-    const values = [date, date_debut, date_fin, status, client_id, chambre_id, prix];
+    const values = [date, date_debut, date_fin, status, client_id, chambre_id];
     try {
         const result = await client.query(query, values);
-        res.json(result); 
+        res.json(result.rows[0]); 
     } catch (err) {
         console.error('Error inserting data:', err);
-        res.status(500).send('Error inserting reservation');
+        res.status(500).json({ error: 'Error inserting reservation' });
     }
 })
 

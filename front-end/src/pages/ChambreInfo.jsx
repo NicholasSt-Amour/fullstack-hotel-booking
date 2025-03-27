@@ -17,10 +17,7 @@ export default function ChambreInfo() {
           const data = await response.json();
           setRoom(data);
 
-          if (data) {  // Ensure room data exists
-            localStorage.setItem("prix", data.prix);
-            localStorage.setItem("chambre_id", data.chambre_id);
-          }
+          console.log("Room data:", data);  // Log the fetched data to check its structure
 
         } catch (error) {
           console.error("Erreur lors de la récupération des détails:", error);
@@ -71,7 +68,15 @@ export default function ChambreInfo() {
           <p>Loading rooms...</p>
         ) : (
           <div className="container">
-            {room.map((room) => (
+            {room.map((room) => {
+                localStorage.setItem("prix", room.prix);
+                localStorage.setItem("chambre_id", room.chambre_id);
+                
+                console.log("Stored chambre_id:", room.chambre_id);
+                console.log("Stored prix:", room.prix);
+                console.log("Stored nas:", localStorage.getItem("nas"));
+              
+              return (
               <FullRoomInfo
               key={room.chambre_id}
               id={room.chambre_id}
@@ -87,7 +92,8 @@ export default function ChambreInfo() {
               telephone={room.telephone}
               commmodites={commmodites}
               />
-            ))}
+              );
+})}
           </div>
         )}
       </div>
