@@ -1,5 +1,5 @@
 set search_path = "Projet";
--- AUSSI CHANGEGR LE NOM À LA LIGNE 560 & 573 (COMPLÈTEMENT À LA FIN)
+-- AUSSI CHANGEGR LE NOM À LA LIGNE 572 & 585 (COMPLÈTEMENT À LA FIN)
 
     -- Creation des tables 
 DROP TABLE IF EXISTS Contient CASCADE;
@@ -181,20 +181,14 @@ foreign key (client_ID) references client(NAS)
 
 create table reservation_chambre(
 reservation_ID int generated always as identity,
-client_ID char(15),
-chambre_ID int,
+client_ID char(15) not null,
+chambre_ID int not null,
 date_reservation date not null,
 date_debut date not null,
 date_fin date not null,
-prix NUMERIC(10,2) CHECK (prix >= 0),
+prix NUMERIC(10,2) CHECK (prix >= 0) not null,
 status varchar(50) check (status in ('Confirmée', 'Annulée', 'En attente')),
-primary key (reservation_ID),
-foreign key (chambre_ID) references chambre_hotel(chambre_ID)
-	on update cascade
-	on delete cascade,
-foreign key (client_ID) references client(NAS)
-	on update cascade
-	on delete cascade
+primary key (reservation_ID)
 );
 
 create table location(
@@ -501,25 +495,6 @@ VALUES
 ('Rideaux ou volets cassés', 11),
 ('Rideaux ou volets cassés', 21);
 
-
--- insertion de valeurs dans reservation pour tester si le filtre fonctionne pour les dates
-INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
-VALUES (
-    76, 
-    '2025-03-25', 
-    '2025-04-05', 
-    '2025-04-10',
-    'Confirmée'
-);
-INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
-VALUES (
-    78, 
-    '2025-03-25', 
-    '2025-04-05', 
-    '2025-04-10', 
-    'Confirmée'
-);
-
 INSERT INTO commodite (nom, description) VALUES 
 ('Wi-Fi gratuit', 'Accès Internet haut débit gratuit disponible dans la chambre.'),
 ('Climatisation', 'Chambre équipée d''un climatiseur réglable pour un confort optimal.'),
@@ -544,42 +519,6 @@ INSERT INTO contient (nom, chambre_id)
     	)[FLOOR(RANDOM() * 14) + 1] as nom, -- Sélection aléatoire d'une commodité
     	FLOOR(RANDOM() * (110 - 6 + 1)) + 6 as chambre_id -- Sélection aléatoire d'un chambre_id entre 6 et 110
 	FROM generate_series(1, 400);
-
-DROP TRIGGER IF EXISTS before_insert_reservation ON reservation_chambre;
-
-DROP FUNCTION IF EXISTS set_reservation_price();
-
-DROP TRIGGER IF EXISTS create_client ON personne;
-
-DROP FUNCTION IF EXISTS create_client_func();
-
--- -- Create the trigger function for updating price 
-CREATE OR REPLACE FUNCTION set_reservation_price()
-RETURNS TRIGGER AS $$
-BEGIN
-    SELECT prix INTO NEW.prix FROM "Projet".chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER before_insert_reservation
-BEFORE INSERT ON reservation_chambre
-FOR EACH ROW
-EXECUTE FUNCTION set_reservation_price();
-
-CREATE OR REPLACE FUNCTION create_client_func()
-RETURNS TRIGGER AS $$
-BEGIN
-	INSERT INTO "Projet".client (nas, date_enregistrement)
-	VALUES (NEW.nas, CURRENT_DATE);
-	RETURN NEW;
-END;
-$$ LANGUAGE PLPGSQL;
-
-CREATE TRIGGER create_client
-BEFORE INSERT ON personne
-FOR EACH ROW
-EXECUTE FUNCTION create_client_func();
 
 --indexes
 CREATE INDEX idx_reservation_chambre_dates ON reservation_chambre(chambre_ID, date_debut, date_fin);
@@ -617,3 +556,39 @@ FROM
     chambre_hotel C
 JOIN 
     hotel H ON C.hotel_ID = H.hotel_ID;
+
+DROP TRIGGER IF EXISTS before_insert_reservation ON reservation_chambre;
+
+DROP FUNCTION IF EXISTS set_reservation_price();
+
+DROP TRIGGER IF EXISTS create_client ON personne;
+
+DROP FUNCTION IF EXISTS create_client_func();
+
+-- -- Create the trigger function for updating price 
+CREATE OR REPLACE FUNCTION set_reservation_price()
+RETURNS TRIGGER AS $$
+BEGIN
+    SELECT prix INTO NEW.prix FROM "Projet".chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER before_insert_reservation
+BEFORE INSERT ON reservation_chambre
+FOR EACH ROW
+EXECUTE FUNCTION set_reservation_price();
+
+CREATE OR REPLACE FUNCTION create_client_func()
+RETURNS TRIGGER AS $$
+BEGIN
+	INSERT INTO "Projet".client (nas, date_enregistrement)
+	VALUES (NEW.nas, CURRENT_DATE);
+	RETURN NEW;
+END;
+$$ LANGUAGE PLPGSQL;
+
+CREATE TRIGGER create_client
+BEFORE INSERT ON personne
+FOR EACH ROW
+EXECUTE FUNCTION create_client_func();
