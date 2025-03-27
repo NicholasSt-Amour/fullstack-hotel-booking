@@ -117,13 +117,17 @@ app.get('/NAS/:nas', async (req, res) => {
         const nas = req.params.nas
         const result = await client.query(
             `SELECT nas FROM "${schema}".client
-            WHERE nas = $1`,[nas]);
+            WHERE nas = $1
+            UNION 
+            SELECT nas FROM "${schema}".employe WHERE nas = $1`,[nas]);
+           
+        
             res.json({ exists: result.rows.length > 0 });
     } catch (err) {
         console.error("Database query error:", err);
         res.status(500).send(`${err}, Error fetching nas`);
     }
-})
+});
 
 app.post('/create-client', async (req, res) => {
     const { nas } = req.body;
@@ -170,36 +174,96 @@ app.post('/reservation', async(req, res) => {
 })
 
 // reservation to location
-app.post('/location', async (req, res) => {
-    const { checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID, reservationId } = req.body;
+app.post('/create-employe', async (req, res) => {
+    const { nas } = req.body;
+    const now = new Date();
+    const date = now.toISOString(); 
 
-   
-    const query = reservationId
-        ? `
-        INSERT INTO "${schema}".location (
-            date_debut, date_fin, montant_total, 
-            methode_paiement, status_payement, client_id, reservation_id
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;`
-        : `
-        INSERT INTO "${schema}".location (
-            date_debut, date_fin, montant_total, 
-            methode_paiement, status_payement, client_id
-        )
-        VALUES ($1, $2, $3, $4, $5, $6) RETURNING *;`;
+    const query = 
+    `INSERT INTO "${schema}".employe (nas)
+    VALUES ($1) RETURNING *;`
 
-    const values = reservationId
-        ? [checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID, reservationId]
-        : [checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID];
+    const values = [nas];
 
     try {
         const result = await client.query(query, values);
-        res.json(result.rows[0]); 
+        res.json(result); 
+    } catch (err) {
+        console.error('Error inserting data:', err);
+        res.status(500).send('Error inserting employeet');
+    }
+})
+
+app.get("/reservations/:id", async (req, res) => {
+    const { id } = req.params;  
+    
+    try {
+        const result = await client.query(
+            `SELECT * FROM "${schema}".reservation_chambre WHERE reservation_ID = $1`, 
+            [id]
+        );
+
+       
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Reservation not found" });
+        } 
+        const reservation = result.rows[0];
+        const formattedReservation = {
+            ...reservation,
+            date_debut: new Date(reservation.date_debut).toISOString().split('T')[0],
+            date_fin: new Date(reservation.date_fin).toISOString().split('T')[0]   
+        };
+
+        res.json(formattedReservation);
+        
+    } catch (error) {
+        console.error("Error fetching reservation:", error);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+});
+
+  app.post('/location', async (req, res) => {
+    const { checkInDate, checkOutDate, amount, paymentMethod, paymentStatus, clientID, roomNumber, employeeId, reservationId } = req.body;
+
+    let reservationData = {};
+    if (reservationId) {
+        // Fetch reservation details from reservation_chambre
+        const reservationQuery = `SELECT * FROM "${schema}".reservation_chambre WHERE reservation_id = $1;`;
+        const reservationResult = await client.query(reservationQuery, [reservationId]);
+
+        if (reservationResult.rows.length > 0) {
+            reservationData = reservationResult.rows[0];
+        } else {
+            return res.status(404).json({ error: "Reservation not found" });
+        }
+    }
+
+    const query = reservationId
+     ? `
+        INSERT INTO "${schema}".location (
+            date_debut, date_fin, montant_total, 
+            methode_paiement, status_payement, client_id, chambre_id, employe_id, reservation_id
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *;`
+         : `
+        INSERT INTO "${schema}".location (
+            date_debut, date_fin, montant_total, 
+            methode_paiement, status_payement, client_id, chambre_id, employe_id
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;`
+    const values = reservationId
+        ? [reservationData.date_fin || checkInDate, reservationData.date_fin || checkOutDate, reservationData.prix || amount,  paymentMethod, paymentStatus, clientID,roomNumber, 
+            employeeId, reservationId]
+        : [reservationData.date_fin || checkInDate, reservationData.date_fin || checkOutDate, reservationData.prix || amount, paymentMethod, paymentStatus,clientID, roomNumber, employeeId];
+    try {
+        const result = await client.query(query, values);
+        res.json(result.rows[0]);
     } catch (err) {
         console.error('Error inserting data:', err);
         res.status(500).send('Error inserting reservation');
     }
 });
+
 
 
   

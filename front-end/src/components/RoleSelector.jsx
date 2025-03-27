@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect } from "react";import { useNavigate } from 'react-router-dom';
+import {  useState } from "react";import { useNavigate } from 'react-router-dom';
 import '../style/RoleSelector.css';  // Correct relative path
 
 const RoleSelector = () => {
@@ -21,33 +21,33 @@ const RoleSelector = () => {
       if (data.exists) {
         localStorage.clear();
         localStorage.setItem("nas", nas);
-        navigate("/client", { state: { role: "Client", nas } });
+       
+          if (data.role === "Client") {
+              navigate("/client", { state: { role: "Client", nas } });
+          } else if (data.role === "Employee") {
+              navigate("/employee", { state: { role: "Employee", nas } });
+          }
       } else {
         // Créer un compte si le NAS n'existe pas
-        const createResponse = await fetch("http://localhost:8080/create-client", {
+        const createResponse = await fetch("http://localhost:8080/create-employe", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ nas }),
-        });
+      });
 
-        const createData = await createResponse.json();
-        
-        localStorage.clear();
-        localStorage.setItem("nas", nas);
+      const createData = await createResponse.json();
 
-        if (createData.success) {
-          navigate("/client", { state: { role: "Client", nas } });
-        } else {
+      if (createData.success) {
+          navigate("/employee", { state: { role: "Employee", nas } });
+      } else {
           setError("Échec de la création du compte.");
-        }
       }
-    } catch (err) {
-      console.error("Erreur serveur :", err);
-      setError("Erreur de connexion au serveur.");
-    }
-  };
+  }
+} catch (err) {
+  console.error("Erreur serveur :", err);
+  setError("Erreur de connexion au serveur.");
+}
+};
 
   // Handle confirm button click (navigate to the next page based on the role)
   const handleConfirmSelection = () => {

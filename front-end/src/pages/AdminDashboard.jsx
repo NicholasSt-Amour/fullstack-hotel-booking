@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState} from 'react';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
@@ -12,7 +12,6 @@ const AdminDashboard = () => {
   const [paymentStatus1, setPaymentStatus1] = useState('');
   const [amount1, setAmount1] = useState('');
   const [paymentMethod1, setPaymentMethod1] = useState('');
-
   // State for the "Client rental without reservation" form
   const [clientID2, setClientID2] = useState('');
   const [employeeId2, setEmployeeId2] = useState('');
@@ -23,6 +22,47 @@ const AdminDashboard = () => {
   const [amount2, setAmount2] = useState('');
   const [paymentMethod2, setPaymentMethod2] = useState('');
 
+  const fetchReservationData = async (reservationId) => {
+    if (!reservationId) return;
+
+    try {
+      const response = await fetch(`http://localhost:8080/reservations/${reservationId}`);
+      const data = await response.json();
+      
+      if (data) {
+        setCheckInDate1(data.date_debut);
+        setCheckOutDate1(data.date_fin);
+        setAmount1(data.prix); // Assuming montant_total = prix
+        setClientID1(data.client_id);
+        setRoomNumber1(data.chambre_id); // Assuming chambre_id is roomNumber
+      }
+    } catch (error) {
+      console.error('Error fetching reservation data:', error);
+    }
+  };
+  const RegisterClient = async (clientID2,checkInDate2) =>{
+    if (!clientID2 || !checkInDate2) return;
+    try {
+      const response = await fetch('http://localhost:8080/create-client', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          nas: clientID2,  // Sending the client ID as 'nas'
+          date_enregistrement: checkInDate2,  // Sending the check-in date as 'date_enregistrement'
+        }),
+      });
+
+      const data = await response.json();
+      console.log('Success:', data);
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+  
+  
+  
   // Handle form submissions
   const handleSubmit = async (e, formType) => {
     e.preventDefault();
@@ -78,6 +118,17 @@ const AdminDashboard = () => {
         <h2>Convert reservation to rental</h2>
         <form onSubmit={(e) => handleSubmit(e, 'reservation')}>
           {/* Form fields for Convert reservation to rental */}
+          <label>
+            Reservation ID:
+            <input
+              type="text"
+              value={reservationId}
+              onChange={(e) => {
+                setReservationId(e.target.value);
+              }}
+            />
+            <button type="button" onClick={() => fetchReservationData(reservationId)} >Fetch </button>
+          </label>
           <label>
             Check-in Date:
             <input
@@ -150,20 +201,36 @@ const AdminDashboard = () => {
               onChange={(e) => setEmployeeId1(e.target.value)}
             />
           </label>
-          <label>
-            Reservation ID:
-            <input
-              type="text"
-              value={reservationId}
-              onChange={(e) => setReservationId(e.target.value)}
-            />
-          </label>
+         
           <button type="submit">Convert to Rental</button>
+         
+
         </form>
 
         <h2>Client rental without reservation</h2>
         <form onSubmit={(e) => handleSubmit(e, 'noReservation')}>
           {/* Form fields for Client rental without reservation */}
+          <h3>Register new client</h3>
+          <label>
+           Client_ID
+            <input
+              type="text"
+              value={clientID2}
+              onChange={(e) => setClientID2(e.target.value)}
+            />
+          </label>
+
+          <label>
+            Date d'enregistrement:
+            <input
+              type="date"
+              value={checkInDate2}
+              onChange={(e) => setCheckInDate2(e.target.value)}
+            />
+            <button type="button" onClick={() => RegisterClient(clientID2,checkInDate2)} >Register client </button>
+            
+            </label>
+          <h3>Register location</h3>
           <label>
             Check-in Date:
             <input
