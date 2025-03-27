@@ -559,7 +559,7 @@ VALUES (
     76, 
     '2025-03-25', 
     '2025-04-05', 
-    '2025-04-10', 
+    '2025-04-10,
     'Confirmée'
 );
 INSERT INTO reservation_chambre (chambre_ID, date_reservation, date_debut, date_fin, status)
