@@ -1,6 +1,5 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Home from './pages/Home';
 import Client from './pages/Client';
 import Navbar from './components/Navbar';
 import HomePage from './pages/Homepage';
@@ -11,6 +10,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import Footer from './components/Footer';
 import ChambreInfo from './pages/ChambreInfo';
 import Reservation from './pages/Reservation';
+import UpdateInfo from './pages/UpdateInfo'
 
 function App() {
   return (
@@ -25,6 +25,7 @@ function App() {
       <Route path="/login" element={<RoleSelector />} />
       <Route path="/Reservation/:id" element={<ChambreInfo/>} />
       <Route path="/Reservation" element={<Reservation/>} />
+      <Route path="/Update" element={<UpdateInfo/>} />
     </Routes>
     <Footer />
   </Router>

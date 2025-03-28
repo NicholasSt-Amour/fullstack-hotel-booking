@@ -1,8 +1,4 @@
 import { Link } from "react-router-dom";
-import RoomCard from "../components/Roomcard";
-import Deluxe from '../assets/Deluxe.png';
-import VueMer from '../assets/VueMer.png';
-import VueMontagne from '../assets/VueMontagne.jpg';
 import './Homepage.css';
 const HomePage = () => {
   return (
@@ -14,10 +10,9 @@ const HomePage = () => {
         <h1 className="center">Bienvenue à E-hotels</h1>
              
       </header>
-
-      <section className="p-8">
-      </section>
-      <Link to="/Client" className="block text-center mt-6 text-blue-500">Voir toutes les chambres →</Link>
+      <div className="content">
+      <Link to="/Login" className="block text-center mt-6 text-blue-500">Voir toutes les chambres →</Link>
+      </div>
     </div>
   );
 };

@@ -393,6 +393,27 @@ app.post('/rooms', async (req, res) => {
     }
 });
 
+app.get('/manager/:nas', async (req, res) => {
+    const nas = req.params.nas
+    try {
+        const result = await client.query(
+            `SELECT hotel_id 
+            FROM "${schema}".gere 
+            WHERE gestionaire_id = $1`, 
+            [nas]
+        );
+
+        if (result.rows.length < 1) {
+            res.json(-1);
+        } else {
+            res.json(result.rows[0].hotel_id);
+        }
+    } catch (err) {
+        console.error("Database query error:", err);
+        res.status(500).send(`${err}, Error fetching managing hotels`);
+    }
+});
+
 
 
 app.listen(8080, () => {

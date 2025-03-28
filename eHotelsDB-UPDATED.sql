@@ -1,6 +1,3 @@
-set search_path = "Projet";
--- AUSSI CHANGEGR LE NOM À LA LIGNE 572 & 585 (COMPLÈTEMENT À LA FIN)
-
     -- Creation des tables 
 DROP TABLE IF EXISTS Contient CASCADE;
 DROP TABLE IF EXISTS Commodite CASCADE;
@@ -520,6 +517,15 @@ INSERT INTO contient (nom, chambre_id)
     	FLOOR(RANDOM() * (110 - 6 + 1)) + 6 as chambre_id -- Sélection aléatoire d'un chambre_id entre 6 et 110
 	FROM generate_series(1, 400);
 
+INSERT INTO personne (nas, nom, prenom, adresse)
+VALUES (1, 'Ottawa', 'Université', '75 Laurier Ave E, Ottawa, ON K1N 6N5');
+
+INSERT INTO employe (nas)
+VALUES (1);
+
+INSERT INTO gere (hotel_id, gestionaire_id)
+VALUES (1, 1);
+
 --indexes
 CREATE INDEX idx_reservation_chambre_dates ON reservation_chambre(chambre_ID, date_debut, date_fin);
 CREATE INDEX idx_hotel_chaine ON hotel(chaine_ID);
@@ -569,7 +575,7 @@ DROP FUNCTION IF EXISTS create_client_func();
 CREATE OR REPLACE FUNCTION set_reservation_price()
 RETURNS TRIGGER AS $$
 BEGIN
-    SELECT prix INTO NEW.prix FROM "Projet".chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
+    SELECT prix INTO NEW.prix FROM chambre_hotel WHERE chambre_ID = NEW.chambre_ID;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -582,7 +588,7 @@ EXECUTE FUNCTION set_reservation_price();
 CREATE OR REPLACE FUNCTION create_client_func()
 RETURNS TRIGGER AS $$
 BEGIN
-	INSERT INTO "Projet".client (nas, date_enregistrement)
+	INSERT INTO client (nas, date_enregistrement)
 	VALUES (NEW.nas, CURRENT_DATE);
 	RETURN NEW;
 END;
