@@ -20,18 +20,53 @@ const RoleSelector = () => {
   // Vérification du NAS
   const verifyNAS = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/NAS/${nas}`);
-      const data = await response.json();
+      if (selectedRole == "Employee") {
+        const employeeResponse = await fetch(`http://localhost:8080/employe/${nas}`);
+        const employeeData = await employeeResponse.json();
 
-      if (data.exists) {
-        // Le NAS existe déjà → on enregistre et redirige directement
-        localStorage.clear();
-        localStorage.setItem("nas", nas);
-        navigate("/client", { state: { role: "Client", nas } });
+        if (employeeData.exists) {
+            // If NAS belongs to an employee
+            localStorage.clear();
+            localStorage.setItem("nas", nas);
+            navigate("/employee", { state: { role: "Employee", nas } });
+            return; // Exit function after redirecting
+          }
+          else {
+            const response = await fetch(`http://localhost:8080/NAS/${nas}`);
+            const data = await response.json();
+            if (data.exists) {
+              // Le NAS existe déjà → on enregistre et redirige directement
+              localStorage.clear();
+              localStorage.setItem("nas", nas);
+
+              const employee = await fetch(`http://localhost:8080/create-employee`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nas }),
+              })
+      
+              await employee.json();
+              
+              navigate("/employee", { state: { role: "Employee", nas } });
+            }
+            // Le NAS n'existe pas → afficher les champs supplémentaires
+            setShowExtraFields(true);
+          }
+        } else if (selectedRole == "Client") {
+
+        const response = await fetch(`http://localhost:8080/NAS/${nas}`);
+        const data = await response.json();
+
+        if (data.exists) {
+          // Le NAS existe déjà → on enregistre et redirige directement
+          localStorage.clear();
+          localStorage.setItem("nas", nas);
+          navigate("/client", { state: { role: "Client", nas } });
       } else {
         // Le NAS n'existe pas → afficher les champs supplémentaires
         setShowExtraFields(true);
       }
+    }
     } catch (err) {
       console.error("Erreur serveur :", err);
       setError("Erreur de connexion au serveur.");

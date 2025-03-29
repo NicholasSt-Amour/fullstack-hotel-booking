@@ -117,11 +117,8 @@ app.get('/NAS/:nas', async (req, res) => {
         const nas = req.params.nas
         const result = await client.query(
             `SELECT nas FROM "${schema}".client
-            WHERE nas = $1
-            UNION 
-            SELECT nas FROM "${schema}".employe WHERE nas = $1`,[nas]);
+            WHERE nas = $1`,[nas]);
            
-        
             res.json({ exists: result.rows.length > 0 });
     } catch (err) {
         console.error("Database query error:", err);
@@ -411,6 +408,20 @@ app.get('/manager/:nas', async (req, res) => {
     } catch (err) {
         console.error("Database query error:", err);
         res.status(500).send(`${err}, Error fetching managing hotels`);
+    }
+});
+
+app.get('/employe/:nas', async (req, res) => {
+    try {
+        const nas = req.params.nas
+        const result = await client.query(
+            `SELECT nas FROM "${schema}".employe
+            WHERE nas = $1`,[nas]);
+           
+            res.json({ exists: result.rows.length > 0 });
+    } catch (err) {
+        console.error("Database query error:", err);
+        res.status(500).send(`${err}, Error fetching nas`);
     }
 });
 
