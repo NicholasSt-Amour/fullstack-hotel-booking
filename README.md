@@ -1,6 +1,8 @@
 # e-Hotels
 
 # CSI 2532 project: Winter 2025, group: 12
+Final Repot available in 'Final_Report_CSI_2532.pdf' file.
+
 # Setup:
 - First, clone the project
 ```sh
