@@ -425,6 +425,88 @@ app.get('/employe/:nas', async (req, res) => {
     }
 });
 
+//update information client
+
+app.put('/update', async (req, res) => {
+    const { section,nom, prenom, adresse, nas, chambre_id, prix, type_vue, capacité, extensible, superficie,hotel_id,hotel_nom,nombre_chambre,hotel_adresse,telephone,courriel,classement,chaine_id,ville } = req.body;
+
+    console.log('Received update data:', { nom, prenom, adresse, nas, chambre_id });
+
+
+    let roomResult = null;
+    let hotelResult = null;
+    let userResult = null;
+    
+    try {
+        if (section=="chambre"){
+
+        const roomResult = await client.query(
+            `UPDATE "${schema}".chambre_hotel 
+            SET prix = COALESCE($1, prix), 
+                type_vue = COALESCE($2, type_vue), 
+                capacite = COALESCE($3, capacite),
+                extensible = COALESCE($4, extensible),
+                superficie = COALESCE($5, superficie)
+            WHERE chambre_id = $6
+            RETURNING *`,
+            [prix, type_vue, capacité, extensible, superficie, chambre_id]  
+        );
+
+ 
+        if (roomResult.rowCount === 0) {
+            return res.status(404).json({ error: "Room not found." });
+        }
+    }
+    else if (section=="hotel"){
+
+        const hotelResult = await client.query(
+            `UPDATE "${schema}".hotel 
+            SET nom = COALESCE($1, nom), 
+                nombre_chambres = COALESCE($2, nombre_chambres), 
+                adresse = COALESCE($3, adresse),
+                telephone = COALESCE($4, telephone),
+                courriel = COALESCE($5, courriel),
+                 classement = COALESCE($6, classement),
+                  chaine_id = COALESCE($7, chaine_id),
+                   ville = COALESCE($8, ville)
+            WHERE hotel_id = $9
+            RETURNING *`,
+            [hotel_nom,nombre_chambre,hotel_adresse,telephone,courriel,classement,chaine_id,ville,hotel_id]  
+        );
+        if (hotelResult.rowCount === 0) {
+            return res.status(404).json({ error: "hotel not found." });
+        }
+    }
+    else{
+
+
+        const userResult = await client.query(
+            `UPDATE "${schema}".personne 
+            SET nom = COALESCE($1, nom), 
+                prenom = COALESCE($2, prenom), 
+                adresse = COALESCE($3, adresse)
+            WHERE nas = $4
+            RETURNING *`,
+            [nom, prenom, adresse, nas]
+        );
+
+        if (userResult.rowCount === 0) {
+            return res.status(404).json({ error: "User not found." });
+        }
+    }
+
+        res.status(200).json({
+            message: "Information updated successfully",
+            room: roomResult ? roomResult.rows : null,  
+            user: userResult ? userResult.rows : null,  
+            hotel: hotelResult ? hotelResult.rows : null,  
+        });
+    } catch (error) {
+        console.error("Error updating room or user:", error);
+        res.status(500).json({ error: "Internal server error" });
+    }
+});
+
 
 
 app.listen(8080, () => {

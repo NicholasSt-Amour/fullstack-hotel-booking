@@ -2,6 +2,7 @@ import React, { useState} from 'react';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
+  const [successMessage, setSuccessMessage] = useState('');
   // State for the "Convert reservation to rental" form
   const [reservationId, setReservationId] = useState('');
   const [clientID1, setClientID1] = useState('');
@@ -56,6 +57,8 @@ const AdminDashboard = () => {
 
       const data = await response.json();
       console.log('Success:', data);
+      setSuccessMessage('Client registered successfully!');
+      window.alert('Client registered successfully!');
     } catch (error) {
       console.error('Error:', error);
     }
@@ -68,7 +71,7 @@ const AdminDashboard = () => {
     e.preventDefault();
 
     let formData;
-
+    let successMsg = '';
     if (formType === 'reservation') {
       formData = {
         reservationId,
@@ -81,6 +84,7 @@ const AdminDashboard = () => {
         roomNumber: roomNumber1,
         employeeId: employeeId1,
       };
+      successMsg = 'Reservation successfully converted to rental!';
     } else {
       formData = {
         checkInDate: checkInDate2,
@@ -92,6 +96,7 @@ const AdminDashboard = () => {
         roomNumber: roomNumber2,
         employeeId: employeeId2,
       };
+      successMsg = 'Rental location successfully registered!';
     }
 
     try {
@@ -105,6 +110,8 @@ const AdminDashboard = () => {
 
       const data = await response.json();
       console.log('Success:', data);
+      setSuccessMessage(successMsg);
+      window.alert(successMsg);
     } catch (error) {
       console.error('Error:', error);
     }
@@ -113,7 +120,6 @@ const AdminDashboard = () => {
   return (
     <div className="admin-dashboard">
       <h1>Admin Dashboard</h1>
-
       <div className="form-section">
         <h2>Convert reservation to rental</h2>
         <form onSubmit={(e) => handleSubmit(e, 'reservation')}>
@@ -204,7 +210,7 @@ const AdminDashboard = () => {
          
           <button type="submit">Convert to Rental</button>
          
-
+          {successMessage && <div className="success-message">{successMessage}</div>}
         </form>
 
         <h2>Client rental without reservation</h2>
@@ -228,7 +234,7 @@ const AdminDashboard = () => {
               onChange={(e) => setCheckInDate2(e.target.value)}
             />
             <button type="button" onClick={() => RegisterClient(clientID2,checkInDate2)} >Register client </button>
-            
+            {successMessage && <div className="success-message">{successMessage}</div>}
             </label>
           <h3>Register location</h3>
           <label>
@@ -304,6 +310,7 @@ const AdminDashboard = () => {
             />
           </label>
           <button type="submit">Register Rental</button>
+          {successMessage && <div className="success-message">{successMessage}</div>}
         </form>
       </div>
     </div>
