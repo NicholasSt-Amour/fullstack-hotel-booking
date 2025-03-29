@@ -33,7 +33,7 @@ Ensure Node.js is installed
 - if there's any issues with triggers while running the sql code, try running the code in the 'public' schema to avoid errors 
 
 ## start back-end: 
-- navigate to the project side of the project : 
+- navigate to the server side of the project : 
    ```sh
    cd ../server
   ```
