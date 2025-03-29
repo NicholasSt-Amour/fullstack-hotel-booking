@@ -28,7 +28,7 @@ Ensure Node.js is installed
 
 ## Database Setup: 
 - run the sql code in the 'eHotelsDB-UPDATED.sql' file in your schema query tool
-- edit the 'set search_path= 'schema_name' ' with the name of the schema created
+- the code should run on the 'public' schema by default, make sure to edit the 'set search_path= 'schema_name' ' to public for the code to work
 - Make sure the DB is running while using the app
 - if there's any issues with triggers while running the sql code, try running the code in the 'public' schema to avoid errors 
 
