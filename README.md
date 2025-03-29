@@ -42,7 +42,7 @@ run the server :
   ```
 
 Go to the url created
-- Test if the server is running by reaching the endpoint http://localhost:8080/hotels
+- Test if the server is running by reaching the endpoint /hotels
 ## End of Setup : 
 If everything is working to this point, just refresh the front and enjoy navigating the web app 
 ## Notes for corrector : 
