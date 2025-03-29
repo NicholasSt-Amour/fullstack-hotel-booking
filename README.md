@@ -1,20 +1,47 @@
 # e-Hotels
 
-# start front-end :
-naviguer vers le projet client:
-- npm install
-- npm install react-router-dom
-- npm start
-
+#CSI 2532 project: Winter 2025, group: 12
+#Setup:
+- First, clone the project
+```sh
+   git clone https://github.com/glk-0/e-Hotels.git
+  ```
+## start front-end :
+- navigate to the front-end of the project :
+```sh
+   cd client
+  ```
+- install node.js, npm, and react-router-dom if not installed already :
+  ```sh
+   npm install
+   npm install react-router-dom
+  ```
+- run the React app :
+   ```sh
+   npm run dev
+  ``` 
 Go to http://localhost:3000
 
 Ensure Node.js is installed
 
-# start back-end: 
-naviguer vers le projet server:
-- npm install
-- node index.js
+## Database Setup: 
+- run the sql code in the 'eHotelsDB-UPDATED.sql' file in your schema query tool
+- edit the 'set search_path= 'schema_name' ' with the name of the schema created
+- Make sure the DB is running while using the app
+
+## start back-end: 
+- navigate to the project side of the project : 
+   ```sh
+   cd ../server
+  ```
+- edit the DB information in the '.env_template' file and rename it to '.env' when done.
+run the server :
+```sh
+   node index.js
+  ```
 
 Go to http://localhost:8080
+- Test if the server is running by reaching the endpoint http://localhost:8080/hotels
+## End of Setup : 
+If everything is working untill this point, just refresh the front and enjoy navigating the web app 
 
-Ensure Node.js is installed
