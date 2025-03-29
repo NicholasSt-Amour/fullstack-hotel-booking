@@ -20,6 +20,8 @@ drop table if exists evaluation CASCADE;
 drop table if exists loue CASCADE;
 drop table if exists location CASCADE;
 drop table if exists reservation_Chambre CASCADE;
+DROP TABLE IF EXISTS reservation_log CASCADE;
+
 
     CREATE TABLE IF NOT EXISTS Chaine_Hoteliere (
         chaine_ID INT PRIMARY KEY,
@@ -178,15 +180,81 @@ foreign key (client_ID) references client(NAS)
 
 create table reservation_chambre(
 reservation_ID int generated always as identity,
-client_ID char(15) not null,
-chambre_ID int not null,
+client_ID char(15),
+chambre_ID int,
 date_reservation date not null,
 date_debut date not null,
 date_fin date not null,
 prix NUMERIC(10,2) CHECK (prix >= 0) not null,
 status varchar(50) check (status in ('Confirmée', 'Annulée', 'En attente')),
-primary key (reservation_ID)
+primary key (reservation_ID),
+foreign key (client_ID) references client(NAS)
+	on update cascade
+	on delete cascade,
+foreign key (chambre_ID) references chambre_hotel(chambre_ID)
+	on update cascade
+	on delete cascade
 );
+
+create table reservation_log(
+reservation_id int,
+client_id char(15) not null,
+chambre_id int not null,
+date_reservation date not null,
+date_debut date not null,
+date_fin date not null,
+prix NUMERIC(10,2) CHECK (prix >= 0) not null,
+status varchar(50) check (status in ('Confirmée', 'Annulée', 'En attente')),
+primary key (reservation_id)
+);
+
+DROP TRIGGER IF EXISTS reservation_log_insert ON reservation_chambre;
+
+DROP TRIGGER IF EXISTS reservation_log_update ON reservation_chambre;
+
+DROP FUNCTION IF EXISTS reservation_log_insert();
+
+DROP FUNCTION IF EXISTS reservation_log_update();
+
+create function reservation_log_insert()
+returns trigger
+LANGUAGE PLPGSQL
+AS $$
+BEGIN
+INSERT INTO reservation_log (reservation_id, client_id, chambre_id, date_reservation, date_debut, date_fin, prix, status)
+VALUES (NEW.reservation_id, NEW.client_id, NEW.chambre_id, NEW.date_reservation, NEW.date_debut, NEW.date_fin, NEW.prix, NEW.status);
+RETURN NEW;
+END;
+$$;
+
+create function reservation_log_update()
+returns trigger
+LANGUAGE PLPGSQL
+AS $$
+BEGIN
+UPDATE reservation_log
+    SET client_id = NEW.client_id,
+        chambre_id = NEW.chambre_id,
+        date_reservation = NEW.date_reservation,
+        date_debut = NEW.date_debut,
+        date_fin = NEW.date_fin,
+        prix = NEW.prix,
+        status = NEW.status
+    WHERE reservation_id = NEW.reservation_id;
+	RETURN NEW;
+END;
+$$;
+
+create trigger reservation_log_insert
+AFTER INSERT ON reservation_chambre
+FOR EACH ROW
+EXECUTE FUNCTION reservation_log_insert();
+
+create trigger reservation_log_update
+AFTER UPDATE ON reservation_chambre
+FOR EACH ROW
+EXECUTE FUNCTION reservation_log_update();
+
 
 create table location(
 location_ID int generated always as identity,
@@ -522,6 +590,9 @@ VALUES (1, 'Ottawa', 'Université', '75 Laurier Ave E, Ottawa, ON K1N 6N5');
 
 INSERT INTO employe (nas)
 VALUES (1);
+
+INSERT INTO client (nas, date_enregistrement)
+VALUES (1, CURRENT_DATE);
 
 INSERT INTO gere (hotel_id, gestionaire_id)
 VALUES (1, 1);
